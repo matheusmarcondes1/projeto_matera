@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Matera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cortex-light:#E3EFEC; --cortex-medium:#A9CCC4; --axon:#00594F; --cortex:#00352F; --synapse:#CEDC00;
+  --ink:#0B1210; --ink-2:#1D1D1F; --muted:#616C68;
+  --page:#F7F4EE; --surface:#FFFFFF; --panel:#FBFAF6;
+  --line:#E6DFD3; --line-strong:#C9BFAF; --pia-light:#E8EDEB; --pia-medium:#C4CCC9; --pia:#9AA5A1;
+  --ok-ink:#00422A; --ok-bg:#D6FFEE; --ok-bd:#00F59B;
+  --warn-ink:#4D3300; --warn-bg:#FFF1CC; --warn-bd:#FFAA00;
+  --err-ink:#5C0A05; --err-bg:#FFE0DD; --err-bd:#FF2D20;
+  --inf-ink:#003A4D; --inf-bg:#D4F5FF; --inf-bd:#00C8FF;
+  --r-ctl:4px; --r-card:8px;
+  --head:"Archivo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:var(--sans);font-size:15px;line-height:1.55;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--axon)}
+:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* App bar */
+.appbar{position:sticky;top:0;z-index:30;background:var(--cortex);color:#fff}
+.appbar .bar{display:flex;align-items:center;gap:16px;height:60px;padding:0 28px}
+.brand{display:flex;align-items:center;flex:none}
+.brand img{height:20px;width:auto;display:block}
+.crumb{display:flex;align-items:center;gap:10px;padding-left:16px;border-left:1px solid rgba(255,255,255,.25);font-family:var(--head);font-weight:600;font-size:15px;letter-spacing:-.01em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb small{font-family:var(--sans);font-weight:400;color:var(--cortex-medium);font-size:13px}
+.spacer{flex:1}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:0;border-radius:var(--r-ctl);background:transparent;color:#fff;cursor:pointer;font-size:13.5px}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+.iconbtn svg{width:18px;height:18px}
+.nav{display:flex;gap:2px;padding:0 20px;overflow-x:auto;scrollbar-width:none;background:var(--axon)}
+.nav a{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;color:var(--cortex-light);text-decoration:none;font-family:var(--head);font-weight:500;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav a[aria-current="page"]{color:#fff;font-weight:600;border-bottom-color:var(--synapse)}
+.nav .cnt{font-family:var(--mono);font-size:11px;min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:var(--err-bg);color:var(--err-ink);display:inline-grid;place-items:center}
+
+main{min-width:0;padding:28px 28px 24px}
+main:focus{outline:none}
+.page{max-width:1440px;margin:0 auto}
+
+/* Tipografia */
+.eyebrow{font-family:var(--head);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1.title{font-family:var(--head);font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.015em;margin:0}
+.lead{color:var(--muted);margin:6px 0 0;max-width:880px}
+h2.sec{font-family:var(--head);font-weight:600;font-size:20px;letter-spacing:-.015em;margin:0}
+h3.card-t{font-family:var(--head);font-weight:600;font-size:15px;margin:0;display:flex;align-items:center;gap:6px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.phead .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 14px;border-radius:var(--r-ctl);border:1px solid transparent;font-family:var(--head);font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn svg{width:16px;height:16px}
+.btn-p{background:var(--axon);color:#fff}.btn-p:hover{background:var(--cortex)}
+.btn-s{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}.btn-s:hover{border-color:var(--ink-2)}
+.btn-g{background:transparent;color:var(--axon);padding:7px 10px}.btn-g:hover{background:var(--cortex-light)}
+.btn-d{background:var(--surface);color:var(--err-ink);border-color:#FF948C}.btn-d:hover{background:var(--err-bg)}
+.btn-sm{min-height:30px;padding:3px 10px;font-size:12.5px}
+
+/* Grid e cards */
+.grid{display:grid;gap:16px}
+.g-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.card-sub{font-size:13px;color:var(--muted);margin:2px 0 0}
+.kpi .lbl{font-size:13px;color:var(--muted)}
+.kpi .val{font-family:var(--head);font-weight:300;font-size:30px;line-height:1.15;margin-top:4px;letter-spacing:-.02em}
+.kpi .ctxl{font-size:12.5px;color:var(--muted);margin-top:4px}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}
+
+/* Badges e alertas */
+.bdg{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
+.bdg.ok{background:var(--ok-bg);color:var(--ok-ink)}.bdg.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.bdg.err{background:var(--err-bg);color:var(--err-ink)}.bdg.inf{background:var(--cortex-light);color:var(--cortex)}
+.bdg.neu{background:var(--pia-light);color:var(--ink-2)}
+.alert{display:flex;gap:10px;padding:11px 14px;border-radius:var(--r-card);border:1px solid;font-size:14px;align-items:flex-start}
+.alert b{display:block}
+.a-ok{background:var(--ok-bg);border-color:#7DFFC8;color:var(--ok-ink)}
+.a-warn{background:var(--warn-bg);border-color:#FFD470;color:var(--warn-ink)}
+.a-err{background:var(--err-bg);border-color:#FF948C;color:var(--err-ink)}
+.a-inf{background:var(--cortex-light);border-color:var(--cortex-medium);color:var(--cortex)}
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+
+/* Formulários */
+.fbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>label{font-family:var(--head);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.inp{height:36px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--surface);padding:0 10px;min-width:0;font-size:14px}
+.inp:focus{outline:none;border-color:var(--axon);box-shadow:0 0 0 2px var(--cortex-light)}
+.inp.num{text-align:right}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-ctl);overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:0 12px;height:34px;font-size:13px;cursor:pointer;color:var(--ink-2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--axon);color:#fff;font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--axon)}
+.help{font-size:12.5px;color:var(--muted)}
+
+/* Tabelas */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);max-width:100%}
+.tw.tall{max-height:70vh}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+.t th,.t td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.t th.num,.t td.num{text-align:right;white-space:nowrap}
+.t td.mono{white-space:nowrap}
+.t thead th{position:sticky;top:0;z-index:2;background:var(--panel);font-family:var(--head);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.t tbody tr:hover td{background:#FDFCF9}
+.t tr.tot td{background:var(--cortex-light);font-weight:600;border-top:1px solid var(--cortex-medium)}
+.t tr.off td{color:var(--pia)}
+.t tr.off td input,.t tr.off td select{color:var(--pia)}
+.t td .cell{width:100%;min-width:52px;height:30px;border:1px solid transparent;border-radius:3px;background:transparent;padding:0 6px}
+.t td .cell.num{text-align:right}
+.t td .cell:hover{border-color:var(--line-strong);background:var(--surface)}
+.t td .cell:focus{outline:none;border-color:var(--axon);background:var(--surface);box-shadow:0 0 0 2px var(--cortex-light)}
+.t td.w-s{width:78px}.t td.w-m{width:96px;white-space:nowrap}
+.t td .cell.sel-l{min-width:200px}.t td .cell.sel-m{min-width:118px}.t td .cell.sel-s{min-width:92px}
+.cellwrap{display:inline-flex;align-items:center;gap:4px}
+.t .stick{position:sticky;left:0;z-index:1;background:var(--surface)}
+.t thead .stick{z-index:3;background:var(--panel)}
+
+/* Gráficos */
+.chart{width:100%;display:block;overflow:visible}
+.chart text{font-family:var(--sans);fill:var(--muted);font-size:11.5px}
+.chart text.mono{font-family:var(--mono)}
+.chart .grid line{stroke:var(--line)}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .hit:hover{fill:rgba(11,18,16,.05)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.bar-row{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 0;font-size:13.5px}
+.bar-row .track{height:14px;background:var(--pia-light);border-radius:0 4px 4px 0}
+.bar-row .fill{height:100%;background:var(--axon);border-radius:0 4px 4px 0;display:block}
+.bar-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row .v{text-align:right;white-space:nowrap;min-width:110px;font-family:var(--mono);font-size:12.5px}
+
+/* Grade mensal e Gantt */
+.heat{border-collapse:separate;border-spacing:2px;font-size:11px}
+.heat th{font-family:var(--mono);font-weight:500;color:var(--muted);font-size:10.5px;padding:0 1px;text-align:center}
+.heat td{width:22px;min-width:22px;height:20px;border-radius:2px;text-align:center;font-family:var(--mono);font-size:10px;color:#fff}
+.heat td.lbl{width:auto;min-width:260px;color:var(--ink-2);text-align:left;font-family:var(--sans);font-size:12.5px;white-space:nowrap;padding-right:8px}
+.heat td.lbl small{color:var(--muted)}
+.heat td.p1{background:var(--axon)}.heat td.p5{background:#5BBFB0}.heat td.p0{background:var(--cortex-medium);color:var(--cortex)}
+.heat td.vol{background:var(--pia-medium);color:var(--ink-2)}
+.heat td.e{background:var(--pia-light)}
+.heat tr.team td.lbl{font-family:var(--head);font-weight:600;color:var(--ink);padding-top:8px}
+.gantt{border-collapse:separate;border-spacing:0;font-size:12px}
+.gantt th{font-family:var(--mono);font-weight:500;font-size:9.5px;color:var(--muted);padding:2px 0;width:14px;min-width:14px;text-align:center}
+.gantt td{height:18px;padding:0;border-bottom:1px solid var(--line)}
+.gantt td.c{width:14px;min-width:14px}
+.gantt td.lbl{white-space:nowrap;padding:0 10px 0 0;font-size:12.5px;max-width:380px;overflow:hidden;text-overflow:ellipsis}
+.gantt td.tm{white-space:nowrap;padding:0 10px 0 0;font-size:12px;color:var(--muted)}
+.gantt tr.ms td.c{font-size:11px;text-align:center;color:var(--ink)}
+.gantt .ph1{background:var(--pia-light)}.gantt .ph2{background:#F3EFE7}.gantt .ph3{background:var(--pia-light)}
+.gantt th.phs{border-left:2px solid var(--ink-2)}
+
+/* Tooltip, toast, modal */
+#tip{position:fixed;z-index:200;max-width:360px;padding:10px 12px;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.45;border-radius:var(--r-ctl);pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:pre-line}
+#tip.on{opacity:1}
+#tip .tt{font-weight:600;margin-bottom:4px;font-family:var(--head)}
+#tip .row{display:flex;justify-content:space-between;gap:16px}
+#tip .row b{font-family:var(--mono);font-weight:500}
+#tip .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#tip hr{border:0;border-top:1px solid rgba(255,255,255,.25);margin:6px 0}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:220;display:grid;gap:8px;max-width:380px}
+.toast{padding:11px 14px;border-radius:var(--r-card);background:var(--ink);color:#fff;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:tin .2s}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+dialog{border:0;border-radius:var(--r-card);padding:0;width:min(620px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,53,47,.45)}
+.mh{padding:18px 22px 10px;border-bottom:1px solid var(--line)}
+.mh h2{font-family:var(--head);font-weight:600;font-size:20px;margin:0}
+.mb{padding:18px 22px;display:grid;gap:14px;max-height:65vh;overflow:auto}
+.mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 22px;border-top:1px solid var(--line);background:var(--panel)}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.frow.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.foot{margin-top:40px;padding:14px 0 4px;border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+/* Relatório e impressão */
+.report h1{font-family:var(--head);font-weight:600;font-size:30px;letter-spacing:-.015em;margin:0}
+.report .rsec{margin-top:24px;break-inside:avoid}
+@media print{
+  .appbar,.nav,.no-print,#toasts,.foot{display:none!important}
+  body{background:#fff} main{padding:0}
+  .card{border-color:#ddd;break-inside:avoid}
+  @page{size:A4 landscape;margin:12mm}
+}
+@media (max-width:1100px){.g-6{grid-template-columns:repeat(3,minmax(0,1fr))}.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.g-6,.g-4,.g-3,.g-2,.g-21{grid-template-columns:minmax(0,1fr)}main{padding:20px 16px}.appbar .bar{padding:0 16px;gap:8px}.crumb,.iconbtn .lbl{display:none}.frow,.frow.r3{grid-template-columns:1fr}h1.title{font-size:26px}.phead>div{min-width:0}.fbar .fld{max-width:100%}.seg{flex-wrap:wrap}}
+.phead>div:first-child{min-width:0;flex:1 1 420px}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="bar">
+    <a class="brand" href="#/visao" aria-label="NeuroDynamics – Painel Matera, início"><img src="data:image/webp;base64,UklGRmIgAABXRUJQVlA4WAoAAAAwAAAAVwIAZQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZBTFBILh0AAAHwxv+fKqf9/73mnPW4uwIBigYt0uDuWgKUhhpSF5xQoVCHQuGNFopLgluAUg1WnLQQ3Alx3WTlnJkLM8d2941diogJAADgQlI3/nv79u3bt25c2TNpeOPklL5f7b5649Zt97/5z4LOXgie1SP/UZcILVpzPqurA7a+zaLrdkw8oHV3J/MzOhTxjZ0QQrD14qQIkM03WHLX6QGIeOlNv2dzfp+LhBDifLi0IQKlpr5/VXoAgv8b4/Usjh9YRgghtjPjA0FFvsnqUux+RDjYjn8GF/gXIYRYjwwygarcC4sLPAApmR74DK6DnRBSsbsLByqjpCWlHkDc15J79vYZIaRqR2sOVOdaZVa5H8kdoHv2tomQ6j3tQTYy+5nlgK53tsP9Csbon70dII6/OoJcn7Zvff7t56830UuBz7s3sduVvfYM7qD43wC9DF2zWb8XY4IL9owLkYK45WXPY2Q9GmcAad9hO0sxofHdubFSXJeT4nMYe77yB+mQ987aiCTO/zZMAnymPnwO471YkA58L1cgMvH9KSYJqJtlf/4iFEn5vZPrJLKFc32RhD7tNn7uQqb51csCUVidkSgBETtqntsw9DkhEKU4b7pBght+93kN1CTTTpQLf7dHLAjaWvOcRtS8aqJm+Q8+EmjEo+czzGMeEVXxuf4cCwL2OZ7H4NqdJSpXLwqSgLGlz2NELRTUIjmDOYmQY8LzF+YRxUT16p/CJLjJ1ucuuCZ/EQ3/6cWxIOHGcxf+05xaVM4JlDAuFJ6z0HW4SbQUj7RHLHix/DmLkGVE2+KPvCV8DolPETiv4Kj4pKSkOvFhXtxTCl2fQo2ErQ0RC71u91SGHiNSU1NTh71oUgGFD06lB9XmHx+4oPrt+o764MvFqzIyM7es+u6Doe3jTOgpROh2ovX1EUYWJF7DHirwlEgIIfbDbXhlum5FhM5/y/S4oG886svM0/kikYnLTq+Y0NYPPWahwIbN6CYWj8UNr9DMNj9awrBQ8GykeH4UevwJXpgvEuW4/M/0tpbHK67Lmix6Wy2PFXyYaI5PpHAs6F7l4cSc0abHn6j9DqJu1a9vh6HHKX7MbUKXJXusMVbtSOlEH4nwbOzZSM2OFtxjGxHvLajHPU3YTFxQWJ+EWMZZgocjj74IQ49thFRtacw9RTjoCuRqbz2La/8Aezjh9BDj45OzpKCwzCGL2LbXQk9XqmcGsyBsj+jhiHVDE+4x6ebbA7p369ZzyLtLz1RhCVK9POTpCv61EWKZ3nJ4Ovzg40D0WIRPhCAAAN47qtlr+yskSP6Hpqcq5FE/PYtrcQt7OCIc76F7PDrqC5LIUnfSZYElnG6OHpO4zj/vobck/n9zfBvGgtBVgqcj1uVJ3GMWAPIfesbJIJUr/B6TwBwWSYfr/7+R7BcQyzzW5vHI/Te8H7sALAPPCwwx50X0mOT5XaV0hJnFJZ/HHk/8sy3/+AWWcXcxRSqW+jxVEX8KY0HoIsHjkZrvopEr6GL6vDPrh69nvtkxiPM8KLj9m9O/+XH21NFNja4CgZtqGM7sRPdAPk2HfZKePnN87xhOPUN8t3HT09M/HFLXqBbya5Y6JX3mhK5hnIQuoe8HsxfNmTayqc5ljC8MfS89Pf2DIcm+KqCgTm/MSE9Pn/x6r/reyDOQ3AaIZRxq9WSYQe4NNmmFTI2+uOgkkrajH8XrZVnmVBD6RBySY55aQujzDTgJpDNF90nPOF/gIIQQ4cE6LwYyJL3/RwWRxOXbh/vyLsG1uSxS+PpQHQCKX1ZD6OL+eiUoZouN0IUvshBviOz/46lKTNjO3HltTEgJb/Dv8sXhPEzYYu63jYxIAWcI6fnt8UpMmPazM18wcKYmn1+0EzbO+19LI5LDj7lN6LJkWbrw1G1FmEjaLq0am6SXwYd+ctJJZNZczZjeWO8BKkeZWVyj30WPJRbdExniwaa8NsYmy8sxkV80O5J3NV1As+l/lmMi928fSp/0xW2RyHeceiUAuQD4bbFRpHKFDwBY3n/AcKwIVWJIyxUp4fdAijPHjdj0EBP5uHRNc5MsFJSaUYSJfFzwTTwvgzNF9F11TySy8aMFg1YWEvnWlXV02ujCx513EoX4UirPQj5v3iGKxc8CPABZG8qCkLl2j2XL+qaUQapmhCAtfF6+jIli8WSKybWMKbvKMVHIsHQ77CCKcemyWrwL6AY+wJRjfxQA8O0POinyoDWnIHhRBaErUnkAQJGfXHQSFYWLrwYgGYapVqKic2cTXgJFTDhpI67oONbRoIXxxS1VRDG+8opE8I+VxENdb8qx9L3vYI+1scM2O4Nc72XUwDstDxMV8eXeRpcK+qKGKKYsfU4KRE3rjoacdhB9liEcbQgA4PdlKaP6Y7M8vuMfTgpfrgUAoEu5SNQVr70fqBVxbo+T0HU7Q1zUeeIlXj1jx/0OooHXzGLiqWreNbNQvW2iBoLdWllVacfusj58zBWRIWxL4lQzjMjDRFXxfIrO/fTtsgWibunyeKSd/x6BEi/24AHAMDJHpPDpBHneM/MJXTPXrA0Rzr5s1opUf2pyOVK9vTZSS9dym51ogDr+J3oskhXKAr8PqlTBNflXz/y5a/3SBYsXbDx08l6Ne/hGf1uCKVL2ga9aqFkOJirbdtVC7oZiltmIyvj2h17amb6upvDtiQYAQAlrqilSOpiTw9XfZGPcb4vUcAgyiH1HMqeKaHdK4TvJ6jhELfD9SRaVUPS3FUQL47xyIo0dTg+T35Zj8Z3OYEVi8YWDyycPbh5mBKalwYTl521uwXc45GCQSx10KvkttRO27f6Z37Oy/ryQ72ThvI/MboDLrx4/uCMjc8eBP5Z7GYcVErZY9G/2oQNHTly1sogjqwWnmW5kCaNwjhkAwPLJPUw5N/rLMb12BVOObWEgD5ddPX4gc/W67b9dsbPwg8l+CrD17vk/9mz8ef3BXCuD2GbolVhvnDiQuXpj1mW7VPWtEwe3Z2w7nGtjEOevjVQyDb1M2Ljiv992ZGRszzqa86BaKuqwk4GLT+3fsnpt5q5DRy/cLLR5COFrEwuiF9jl4dJzm2b2jONBoaHH6puiG4DPxOsiw7khUh2U8ogwhbub3+1UJzy8Xo8puwtFijgOJyGXEy5+P7JFpBGQIbReQ13UVgcDFx76tF/jqJDEViMWnHMw8INpXppxL+ZTpOJ/XhTf9rCDInnNkRSKWlBB6NJUgwLr5lEtwnQAhlov/3IPU8S+rSknAxed2TlvfPe6/hzwUS/vLMOUeCxYgT1jbKswHlDEsJ1WBi7b+WbrSAPwscM3VzDwzfF6VVD8T3aW49y8gbWMAPrwpn3fW7B9U18KvXRBpPCN2e2DEQDnFZ3cM23a4iFeHoGcjZcwjbwjR7i+a0bvIFA1+J0c0Q1QraVlDFIyzqCK+XsbQ7g2I5EDJlf/q4eYwrffMLhczbwQkMm1yyM0vv9TMwOwTX332ylSszYOaQV1HzKsq70pCJhXyqj53CSl75ktUOKx+khB0WtGYKOQyfcY+GqaiaWfcGTV5O4xPEjy7Q/ZKFLYWEHZYAMwdS0OC4y740zARInrHRSp+jlEFb7TWcJ0HBnkDTL1kU2jEQBwA64TuuYzE8jm9cgzVI/kWKjxNlHCfm756HocqO2Tdk50PdD3znYyyPnmnBrxZ0QKF3wXhUA6/IdyilQu83W974LkmN63Mip+aciDNJ9yQaSEE311mtW+o8Dwco5I4YvxUn5TCwhdNc0XVAMU+k0VRSrnBrO4hu0CQL45PZ9R3kstsIwuoEjV7EAWcM1zGcLhJqr4jC9liP/0M4Oa3NBbjIo24MKuhHeYWOA3qZThODuvbwQHGvq9k49dDwKm3MEMx0p/NTo+JLTjz9YcyEQNz4mUIysBuVXwboESTvY3gFzLJ1UUyZti0azWLQUoYUsNRcpH6Vh8s0w7hW+k6DQAXevzDPsvdVgq6oZewpR1pGrcC8cZ9qVxEmBaIFDimT5IBRT7k4NRNjkINKnqjzwSKWqNWHznbJEQIeeH3qEcaMolLre5AXphcxWDFI41KNNNLGVU/M8XZJu/qaHEc914t0q4SmjryigkCzW9y6j4zl+zpPsKwDL1AaaE3SEsU9oNTNlXRiEtUORiByUcbMfJQuaEVl179erV46WG4W2yBapmrGoodp1IOTbWk+J6V1D4+pt6NRrvw5SY3Y5Xqf81hvNg7wCPJHynY0HUjzX43sr+4Txobex9BbseGAafFRj4ZFNOkWWRlVG6rFN72S9Nr6Tw7QkGt2r8gFE82xvkR/8hUtWLQ7RCTfKUcK3+dFLkfgpHobgFVYQuTjWDFmAZXUaJ5wfppVBAzxmr9/59+ty5c2eO/7ot456oVfDnNkrY0VgK4u8wCj61qMC1PUtox6IYUBe1PSdSxH5245wJg9ol+SPPQi7HI5Zx9LkDaYkG0B4lrnK4AQR9+QhTpHqxryK/PQ6G487pU/JznRQp/NTkVi8WUvjGeKOCwAV2yr4qWiu+VxGjdL6FBf5LKhjVP3lT+j6nRUo41JjTRtf5HoXvjjWykO/orReKBCJTEIlG4P+xlbGrqYygUxSpXOCjAt/lJsP2ia9KEJ7lYBAilt+79M8fu5ZP7hHGeRD7GxwLJfZJ9kagGPnU7/nGjLlzPukfyrHA641Sd+CaZtkY+M4os5LAkyJD9ZKvLW7VqZwSzw7SKfD+qJpyZDbgNDJ+UkHhvJlmCf3A/0RKPJdEBUwqIXTlpADQhm+XS5Hid0wMrsHKG06iqhbeYyuUBfzGsC33VaNXAaM4zaSW4fMSCTauyf9v/4dxnMcgB31YoDNyoBBZmk5YlX3h2v2i0tL8GzuTeZauxxXsBmAcdUWkiOPIC90VBJ3VqPQHb7fqUkEJ2V14BaZXqxg7m2rltdbBuPGaQQKid9soUvi2AYBvtddJ4dyueq1anmeUvm+muMa7K4nKWlhGlSvz3cFwrPRTo08RhfNGGtVCTY8L8mjnoz0pBo+R3wmxFPO1P9l7Lb8aE0n7Uj8W1+yw6A4QvKiUQcp+HOBaFYt9PYDzcEtOga5vhYuE/iVS4vlOnJR5ej6mHIciAEyj7hLatjAGacQ1+0cWCt1gJR7BZ5ML5PbXqwWGl29hRYTYT6boPYVjhV4VQ9d1t8ocRP7lCBYkrna6BUo+4WSIN5aVuVT5Qh8PIPzejldgTK10DdToKqacf9UHadTopEDh6904VGtJDaNgtAW0SpZn/Cgfe4iNLnBvuEE1sAy6jJUR54FE5CHwfwlImX7ogVI7UVzQGLFqbxTcAgxvPMAUcZYILlX6rZesM4lucrK3ToHlbatrmL4sJ7R9X6QM8F1lpUjlSl99r8uEdu5swrlW6AEHkcTW+5fP5ObVeK6HqRqAPn76TayI2N4yydLVSZ35xXsdfJEbkMpJvBK+++81IlGxqDXHiv2fwz0gOKOGIS3hl+WgcNHWObNVndFDL+vfOq7WvoQSL40xKPCbW0PZ1ycibSKzBUbFcm85fO8bmBJO1g/4sJxR8aE/uJSuz1XMcF6b1dLXZDQaTZa41HOCh+nxgCI1E8waANKZmr277Mh1qyy8L0yG/sXNxQ6n02G/+mEgcj3nkQB5fMPtNURdGTFuAy2uY1W8llZT5NEkA2honvIIU3cbuVqLfIoUpJsVhO0UKNuyMNDENKUAU/jGCJ0cCD3spHDe5Jf+ECkxp6fetYwziwlt258A0qjeEadn4VL+Yzhmh2ghrQtvO2FnEWaQ+w2QhN+Ee7fntfHmosf8Xv1bEudy+P5ATkpviZ79CBOVC5tIxLqP/oNSVXTvlDGsqwO1ML51jVHWk3exuncYFQsC5aG61wldtSBIE77FaYHQzuw6INs0q5Qijj8/fETomu+ikGtZFlZS+FZH5Mla/MEQttZHLkDzHX51MoSOHMvvnbsZLTigzRNvHauDXI1U/2yS0PdZfdtJVC9shFi11jrdBcL2O9WAbnkM8eIAvQa6PicEyrHc18Uiz2LKsbcZL0vXt4RR+qWPFnzdfTbCrFjqIw/VvogpXHbNybifZgb3uBgHHgzVXiNS+NZgo4sAl3aTNZBnGHr9u6EW6H0DA331CEbcXuPjQvaih8UOIp5PRixucA4m6j+MAnbtDe6DUu5hNRL/xRSxbkrilXAGJAGNdjsocrMl51o+820UKfwiCMlA8VkChW+MM6qHLC23VxGmeKkDJw9819gpaUdmMudqC1iX6noyCJpaRRHnz3U4F0Hd/1EQu/ZoW4Saf5+5dWFvP8R9XtbbZfCDHe8N/GjvI1w808CCuO12DW5EslDDXYLbgGm2VQ3LYhuDFC9t4oWkOK/wpLY9zVKRK60MYU8DvUvxvUoYwqkxQZwEFzO7itCOvcmcWsgcP+aojbCrVgeAQr77A3klU/zB1b4tZzwa5+PJ9ANuM3DJzDheDjL6WRBlDA82I3n60bms/gw+JWeOCbj375zKzr06xATRORmuYs8Z7wcAvpPyHAfjEMvw/j2s3j9hLC75oOg+EPO7UwXU8SFmkKpDr7dIjAgKjoiv36L7xMXHyrPDpCxTHmCKOPf0qxNsMRq8guNbLq7QDtU7K1JEyJnWOjbIy+wbWrvTCithlv8YAPJORhsRAGcKjGs+Zks+JmzhbCtOCYT8geUIJ3vrXc3wbh4mhBAhd/wLwQaWscVfngY12iZQBJf+mBLjjQB03iHxjdqnfthJBwCo9jffpHVKTooKMCEAQIbgthurGTUdOMp74rmeAKYpRzpDm6M/hgEsvesiFVl9LUD7f++4/SrPguZ/O9XbHcji2x13J9T3NlYGfmvtLEKsFzcv+GLOwvVHrtgIIeJRGVzbI04GISW75kwcm/bunHWnyrB24DujikFIzYVfPnvnrUnf7HiICVO4mGqQR+6kjx00YMDQN2etvVCFifSjj8yg2DjZKsc6Pxq5Gt/mvEgRXHZo9pg+3bp169FvzLc3RQ8DvhPzGISIl1Z8MGTAgNT3vtpwLE+8/76RanRcIJUX9y5Jf2NIv+69Bo6Z/beVMK/WRVTAFydqA3in/zks+qU/5ocBvOVwCZz3cysDMPmXHlWuDJTw+qFENbzUl6Xrdhm7Efh9V60Can5OlFAqCwK/yscsFbXhmmQLLOW49KcwUKBy5fxAUI7qXJWBr6WZwdXA7xcrg8bWwoLCUjuR9CRckww7SyGWJeksqcJEGv8cCHTg3OxwAJ9Pr2z/36GcV7wARjtdQbj0WS0O2Kj+eeFsF8Tiel3CajlmWFiGoUXEnVDDPwRloB97VdSOa72/2i3Ae+xNUSXbH910rlC6LAqpAN7LHVL2zY0419P1vyRKKfYkYBl2VnQRhXkDDAz/WSfqAwTOvfHbsZLVCQjg4yoXsGePDQFprtFVUvSFiQUhmTVqVY0ysrzGVbsVmEbdx8rA593LomZgHnXO6RYo4vM8rIrjzCtm0E68+VUMAjX5zo8kcMEMP3A98J78AP8fQCHv5YquVzEvDDEsr54fgiD0h109uhzc0ZgDfUaOduU7e3mDTMOICuLMaohYunEPsEqPXuRZIbPt7oUiF9tUAL+0w9VqCNmhcsDvjX9sqlSf+TwcaQFcwhdXBBVqjo72Bu0qs94IApWDjogs55/ddO6AQqfdVqtsuAcBFPXOaburla+ozwOTb33sJ3/wn/ZdvP6104ON0OzWIq3wgyWtDSCTa5yFCbk1jmdBvb+dKp1OQKy4n53uBbq2RwUVwNx29rEKrKD6wobXLbLAp9/6AqxEuLM7vUcYD5oAFzF2bzFWIOat7mUB6eAlJVgNXPLrtFZGUNvwdiWralEEuAOgoFf3Vapgy930UYInARQ0YN0DUa3aO6wqCJfn1teBZOjXZ4brdY1bWCB0aD1d0PLbL2kk5E6vrQOZul47qwkh1l+iEcv0TZk6+JcQYHJNj4huBn4T89UALjBl4tLfb1RhQohQev3o5q9f75pkBoW6emkrL9qkcOW/W2cNbeyLgK0eIO/m7269aZdhP79sZB0eZBqavTZvz79FWJaY9+fC11v5IFAd1c9liJfSTO4BYEieuP6STY712uHF7/SuawSPAqCv98qyM5VYSig6m5nenAcA8E6ZOH/PhRIsp/L0/AHhHEjr2mQd6m4AdvDMu5+btXGcTAsDuZZxZ52EEIJP9+ZYqP01rErNh94sXbdb2CUMPUakpqamDm+jV4EL75dKD6rNywJAppgW3QaPGDky9eWBXVvXDeZATX18h5FTf1qfkZmxbt7HIzrW8+dBpqHR8NTU1NThyUZFAMi7Xo835/y8dU/Wji1LZo5MidOBQl14o4790ybNXbouIzMzY+386a/3bRlpAE1jzjJsGS8gRSikVyo9OJGTgwK6p9JD6vISAMbanUdPX7QhMzNjw9K5H4zomhxlBGkU3iOVHhrDSenih6ampqaOSAmQoW+bSr/cSk+hhP6p9JAAOQCGuPapk35cm5GZsW7hzNf7t68frAO2IbxRyoC0qd+t2JqZmblpyfSR7SN0INt72J9/TozhAMDQbsnNJXFIk5qs7r4gN3rOLUyYxXP8WOC/1abK/Zd0LO/xVcQl3Bkh0Jj3jaqVlJSUGO7Ng0sjY3BcnfoN69WJ8edAZd4nJCYxKSkpKSHCT49AY9T+IYXzP/UFt+b9omolJSXVignx4sCD8z4RCUlJSYmR/npQrvMNi62TlJRUO8ZfB4p9+2Ze3v/d+LRPVp269GktDrQoWdzYADJR48wiIuk80AKxuNRCVX5NRKzQ7xye7jHZsthBOf9I4dzrsddU7/VNF27duXb0+27BHGiA8yZFcSCT75VdQ2TeHc+zIPaUoIJtZiAwuQZHhKcCCVcIXbk8FJ5skVdMg2bNmyaF6AA0EP8d5otApvmdS04i1/ZLImLp0qtVuNNJz9J3zyNPAwwfVlFizgjDE45StcSDyQaQGzHvoUjkn+3HsSD5oTK8OQGx/NJtTwVCjmPKvjMRnvwcS4M5kIkabirHRGHFbH8Jr82iosJhZmCi+F3i0wC+eykhhOC8dPOTX0kaB3L5Ln86iWJ8oCViwaAaJXjfC4il71NOngb47sCU8+9m6EnPeSYZgUzk/cq/mKiYP94gEXwZKygcZQG231zH0wDU8CahK1cHwJMdLl8RiUAmH/lFPlHVvjwRsbjJDnmOtXUQi2t6Az8NMH9lpcRLg3VPdo4bb/uCXGOTFVVE5Zz+OhY0yZeF/xtgArb5Qxt5CoDiToqUbV8sPMnhisM9TCAT+fQ56CBqV6YHSRhXCXJKZoUjFqp3ET8NMKTlE0IIfjTV9CQn3FvckAeZfMTr5zFRHWe14lgwpFKGdXNTDtjGT2zkaUDIbjsl/NMEPcFVnXgvHOTq68+5R7TMe80iEXZMlKg53FUPbNT4Cn4agGIX7d23b9++nbN84IlNfLC2sxnkmjuttRJNHcsSEcvwQQ2r5vf+ZpD0WeggTwOe5KWsJybXRiATBaUdxUTjnG46Fmp4EVOVB/ubQZIfVIyfC3DeXNHDG+Siup/dI5pXTgtmgdfHpYSID3/pbAbpBn+J5DkAXLj99TiQre+yoYJoj48kcywUt+TuvYMf1+NBOnyxnTzr20tIxYEPGxtAdtAbx53EFQvH+7GArzVqdEtvkOk9pQA/81v1aPvbzS0gm6v/3U3imuLuuoil2DzhmkjkPxz1DK7joAZGkG/ot7uMuGrB237qGF/JEYjC8734Z296BArDZp5zEJfFx5pyahhfPeMgCp1bGnHP3pTyXTfni8SFq1dGI2UB71ywE6UP3/GBZ/yRk8/WENcunemrBMV+cd1JlNo2NOCe7Zn77SkUiIvj/M+D5PFttxSJRKnwezcjPMvnmy6+bSeujys2RSMplPD55Rqi2JbV1QzP8FHCrEt2TNzScWd+fY4ytPg+pxoTpeKN9EQdPMNHEeNWrXHf1Us+HNas8eg5S1evUbz6qwFhPIJn81ZQOCA+AQAAMB4AnQEqWAJmAD4pEIdCIaEK7/IADAFCWlu4XVRG/O38AfwD8AP0A/gH7+9/g1etihvHQWNEfQexoLGiPoPY0FjRH0HSXBnLit/SkY0PDlgi6d0FjRHIoh7X10NEfQexmx0mYXcK3f55WNbIFUTC/iSsM3QuBDC5f+4PwBaGI/Y4jP69iPoOkvmCROkzAMFTWq+XCW93oj4pBcfY9FYPPGaabhyGPM8dJESG7nXeg3LJcADH6NapWTpP2G3Pxoj5JIVkaJGNEfQDYMSyqJWzSlyvsNQqEqimT8thJGsLKp/J7SlzACCJE6TNXHQWNEfQexoLGiPoPY0BgAD+/+SZie3///400ASv6niv6ngX6nQzPqfo/VQQyfqokf1WC/VRUf/bVP//8cG4fVVV+q4X1Yt+qyf6qCUf6nQAAAAA" alt="NeuroDynamics"></a>
+    <div class="crumb">Projeto Matera <small>· Painel de pessoal e orçamento · Chamada FAPEMIG-SEDE 018/2026</small></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" data-act="undo" data-tip="Desfazer a última alteração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg><span class="lbl">Desfazer</span></button>
+    <button class="iconbtn" data-act="params" data-tip="Parâmetros do projeto: câmbio, DOA, teto, fases, bolsas…"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="lbl">Parâmetros</span></button>
+  </div>
+  <nav class="nav" id="nav" aria-label="Navegação principal">
+    <a href="#/visao" data-r="visao">Visão geral <span class="cnt" id="navAlerts" hidden></span></a>
+    <a href="#/pessoal" data-r="pessoal">Pessoal e FTE</a>
+    <a href="#/orcamento" data-r="orcamento">Orçamento</a>
+    <a href="#/cronograma" data-r="cronograma">Cronograma</a>
+    <a href="#/explorar" data-r="explorar">Explorar</a>
+    <a href="#/cenarios" data-r="cenarios">Cenários e mudanças</a>
+    <a href="#/relatorio" data-r="relatorio">Relatório</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <div id="view" class="page"></div>
+  <footer class="foot page">
+    <div>NeuroDynamics · Projeto Matera · Desafio 08 FHEMIG</div>
+    <div>Protótipo · dados salvos só neste navegador · <a href="#" data-act="exportJson">exportar</a> · <a href="#" data-act="importJson">importar</a> · <a href="#" data-act="reset">restaurar planilha</a></div>
+  </footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="fileIn" accept="application/json" hidden>
+<script>
+"use strict";
+const DADOS = {"tipos": {"GES": {"nome": "Gestão e governança", "cor": "#3456E3", "familia": "Retina", "desc": "Planejamento, rituais de sprint, riscos, compras e prestação de contas"}, "ART": {"nome": "Articulação institucional", "cor": "#FF70A6", "familia": "Plexo", "desc": "Alinhamento com FHEMIG, rBLH, postos de coleta e doadoras"}, "PES": {"nome": "Pesquisa e levantamento", "cor": "#5BBFB0", "familia": "Ion", "desc": "Mapeamento de processos, benchmarking, revisão de literatura, pesquisa com usuários"}, "PRJ": {"nome": "Projeto e modelagem", "cor": "#5A4ED4", "familia": "Nexo", "desc": "Requisitos, arquitetura, simulação (CFD) e desenho de soluções"}, "DEV": {"nome": "Desenvolvimento e prototipagem", "cor": "#FF9B5E", "familia": "Ritmo", "desc": "Construção de hardware, software, protótipos e lotes"}, "ENS": {"nome": "Ensaios e validação", "cor": "#FFD91A", "familia": "Lúmen", "desc": "Testes de laboratório, ensaios de conformidade e de usabilidade"}, "CAM": {"nome": "Campo e piloto", "cor": "#5AA65E", "familia": "Neuron", "desc": "Medições e testes nas rotas e postos reais da FHEMIG"}, "REG": {"nome": "Regulatório e documentação", "cor": "#D676EB", "familia": "Íris", "desc": "Normas, CEP, LGPD, ANATEL, PI, dossiês e relatórios"}, "IMP": {"nome": "Implantação e operação assistida", "cor": "#FF4F61", "familia": "Impulso", "desc": "Uso em produção, suporte, correções e capacitação"}, "TRF": {"nome": "Transferência e entrega final", "cor": "#A78BFA", "familia": "Dendrito", "desc": "Entrega de documentação, código-fonte e especificações"}}, "ativ": [{"frente": "Gestão", "time": "Gestão do Projeto", "nome": "Planejamento detalhado, contratação e onboarding", "tipo": "GES", "segs": [[1, 3]], "nota": "Planejamento detalhado, contratação e onboarding.\n\nO que será feito: detalhar o backlog por time, publicar os editais de seleção de bolsistas, integrar a equipe (ferramentas, rotinas e acesso ao laboratório) e montar o quadro de sprints.\n\nCritério de sucesso: ≥ 80% das posições da Fase I ocupadas até a sprint 3; backlog priorizado e aprovado pela coordenação.\n\nEntregáveis: plano de trabalho detalhado, quadro de sprints, termo de compromisso dos bolsistas."}, {"frente": "Gestão", "time": "Gestão do Projeto", "nome": "Montagem do escritório e infraestrutura", "tipo": "GES", "segs": [[1, 3]], "nota": ""}, {"frente": "Gestão", "time": "Gestão do Projeto", "nome": "Gestão ágil: sprints, riscos, orçamento e compras", "tipo": "GES", "segs": [[3, 65]], "nota": "Gestão ágil do projeto.\n\nO que será feito: rituais de sprint (planejamento, revisão e retrospectiva a cada 2 semanas), gestão de riscos, controle orçamentário e de compras conforme o Manual da FAPEMIG.\n\nCritério de sucesso: ≥ 85% dos itens de sprint concluídos no prazo; execução financeira compatível com cada parcela (1/3).\n\nEntregáveis: atas de sprint, matriz de riscos atualizada, relatório mensal de execução."}, {"frente": "Gestão", "time": "Gestão do Projeto", "nome": "Prestação de contas à FAPEMIG (fim de cada fase)", "tipo": "REG", "segs": [[17, 18], [36, 37], [63, 65]], "nota": "Prestação de contas técnico-científica e financeira.\n\nO que será feito: consolidar evidências de cada fase (PoC, Relatório de Indicadores, Termo de Aceite) e enviar à FAPEMIG os documentos que liberam a 2ª e a 3ª parcelas.\n\nCritério de sucesso: documentos enviados ao dpt@fapemig.br até o fim de cada fase, sem pendências.\n\nEntregáveis: relatórios de fase e prestação de contas final."}, {"frente": "Gestão", "time": "Relações Institucionais", "nome": "Alinhamento com FHEMIG e pactuação de indicadores", "tipo": "ART", "segs": [[1, 3]], "nota": "Alinhamento inicial com a FHEMIG.\n\nO que será feito: reuniões com o Subcoordenador e a equipe do BLH para confirmar os produtos da PoC, os indicadores de sucesso e os parâmetros mínimos de aceite, além do acesso a dados e rotas.\n\nCritério de sucesso: indicadores e forma de aferição validados por escrito pela FHEMIG.\n\nEntregáveis: matriz de indicadores pactuada, plano de comunicação com a FHEMIG."}, {"frente": "Gestão", "time": "Relações Institucionais", "nome": "Benchmarking com BLHs, rBLH e serviços privados", "tipo": "PES", "segs": [[3, 10]], "nota": "Benchmarking com bancos de leite.\n\nO que será feito: visitas e entrevistas em BLHs públicos e privados e contato com a rBLH/Fiocruz para mapear práticas de coleta, transporte e descarte.\n\nCritério de sucesso: ≥ 5 serviços mapeados, com boas práticas e lacunas registradas.\n\nEntregáveis: relatório de benchmarking."}, {"frente": "Gestão", "time": "Relações Institucionais", "nome": "Articulação de rotas-piloto e postos do interior", "tipo": "ART", "segs": [[10, 18], [24, 31]], "nota": "Articulação de rotas-piloto.\n\nO que será feito: definir com a FHEMIG as rotas urbanas e os municípios do interior do piloto, os postos de coleta envolvidos e a logística de envio dos tanques.\n\nCritério de sucesso: ao menos 1 rota urbana e 1 município do interior confirmados antes do início do piloto.\n\nEntregáveis: mapa e calendário do piloto, acordos com os postos."}, {"frente": "Gestão", "time": "Relações Institucionais", "nome": "Comunicação e engajamento de doadoras", "tipo": "ART", "segs": [[21, 50]], "nota": "Comunicação e engajamento de doadoras.\n\nO que será feito: materiais simples (folhetos, vídeos curtos, mensagens) sobre o novo frasco, o indicador e o tanque; oficinas com equipes dos postos.\n\nCritério de sucesso: ≥ 80% das doadoras do piloto orientadas antes do primeiro uso.\n\nEntregáveis: kit de comunicação aprovado pela FHEMIG."}, {"frente": "Gestão", "time": "Relações Institucionais", "nome": "Protocolo de uso junto à rBLH/Fiocruz", "tipo": "ART", "segs": [[31, 57]], "nota": "Protocolo de uso junto à rBLH/Fiocruz.\n\nO que será feito: apresentar os resultados e o dossiê técnico à rede de BLHs para discutir a aceitação do frasco e do PCM como equivalentes às práticas normatizadas.\n\nCritério de sucesso: parecer ou manifestação técnica da rBLH registrada.\n\nEntregáveis: protocolo de uso proposto e registro das reuniões."}, {"frente": "Qualidade", "time": "Engenharia de Qualidade", "nome": "Mapeamento do processo e da cadeia fria atual", "tipo": "PES", "segs": [[2, 6]], "nota": "Mapeamento da cadeia fria atual.\n\nO que será feito: mapear passo a passo o fluxo de coleta, transporte, recepção e pasteurização (VSM), com tempos, temperaturas e pontos de perda.\n\nCritério de sucesso: fluxo validado pela equipe do BLH, com pontos críticos priorizados.\n\nEntregáveis: mapa de processo e lista de pontos críticos de controle."}, {"frente": "Qualidade", "time": "Engenharia de Qualidade", "nome": "Linha de base com registradores nas rotas atuais", "tipo": "CAM", "segs": [[5, 9]], "nota": "Linha de base com registradores.\n\nO que será feito: instalar registradores nas caixas atuais e acompanhar as rotas reais por ≥ 4 semanas, registrando temperatura, tempo de rota e descarte por causa.\n\nCritério de sucesso: ≥ 90% das rotas monitoradas com dados completos.\n\nEntregáveis: relatório de linha de base (excursões térmicas, tempos, descarte por causa)."}, {"frente": "Qualidade", "time": "Engenharia de Qualidade", "nome": "Plano de ensaios e critérios de aceite", "tipo": "PRJ", "segs": [[7, 10]], "nota": ""}, {"frente": "Qualidade", "time": "Engenharia de Qualidade", "nome": "Ensaios do leite e validação da PoC", "tipo": "ENS", "segs": [[12, 18]], "nota": "Ensaios do leite e validação da PoC.\n\nO que será feito: comparar o sistema novo com o atual usando as análises de rotina do BLH (acidez Dornic, crematócrito, microbiologia) e os dados dos registradores.\n\nCritério de sucesso: nenhuma diferença desfavorável na qualidade do leite; indicadores da PoC atingidos.\n\nEntregáveis: relatório de ensaios da PoC (insumo do Relatório de Avaliação da FHEMIG)."}, {"frente": "Qualidade", "time": "Engenharia de Qualidade", "nome": "Piloto controlado em campo (urbano e interior)", "tipo": "CAM", "segs": [[27, 36]], "nota": "Piloto controlado em campo.\n\nO que será feito: operar o sistema completo (frasco, indicador, tanque, caixa com registrador e software) em rotas reais, em paralelo ao sistema atual.\n\nCritério de sucesso: redução ≥ 50% nas excursões térmicas em relação à linha de base; 0 incidentes de segurança do produto.\n\nEntregáveis: base de dados do piloto e relatório comparativo."}, {"frente": "Qualidade", "time": "Engenharia de Qualidade", "nome": "Relatório de Indicadores de Sucesso", "tipo": "REG", "segs": [[35, 37]], "nota": "Relatório de Indicadores de Sucesso.\n\nO que será feito: consolidar os resultados à luz dos indicadores pactuados na Manifestação de Interesse.\n\nCritério de sucesso: relatório aceito pela FHEMIG, condição para a 3ª parcela.\n\nEntregáveis: Relatório de Indicadores de Sucesso da PoC."}, {"frente": "Qualidade", "time": "Engenharia de Qualidade", "nome": "Monitoramento de indicadores na operação assistida", "tipo": "IMP", "segs": [[38, 65]], "nota": ""}, {"frente": "Qualidade", "time": "Regulatório", "nome": "Mapeamento regulatório e normativo", "tipo": "REG", "segs": [[2, 7]], "nota": "Mapeamento regulatório.\n\nO que será feito: levantar exigências da RDC 171/2006, das NTs da rBLH, das normas de materiais em contato com alimentos (ANVISA), da ANATEL e da LGPD.\n\nCritério de sucesso: matriz de requisitos regulatórios revisada pela coordenação.\n\nEntregáveis: matriz regulatória com responsáveis e prazos."}, {"frente": "Qualidade", "time": "Regulatório", "nome": "Submissão ao Comitê de Ética (CEP)", "tipo": "REG", "segs": [[7, 13]], "nota": "Submissão ao Comitê de Ética (CEP).\n\nO que será feito: preparar protocolo, TCLE e instrumentos para a participação de doadoras e profissionais no piloto e nas pesquisas de usabilidade.\n\nCritério de sucesso: aprovação do CEP antes do início das atividades com pessoas.\n\nEntregáveis: parecer consubstanciado do CEP."}, {"frente": "Qualidade", "time": "Regulatório", "nome": "Dossiê de conformidade da PoC", "tipo": "REG", "segs": [[13, 18]], "nota": ""}, {"frente": "Qualidade", "time": "Regulatório", "nome": "LGPD: RIPD e segurança da informação", "tipo": "REG", "segs": [[19, 25]], "nota": "LGPD e segurança da informação.\n\nO que será feito: Relatório de Impacto à Proteção de Dados (RIPD), pseudonimização dos dados das doadoras, controle de acesso e trilha de auditoria.\n\nCritério de sucesso: RIPD aprovado pelo encarregado de dados da FHEMIG.\n\nEntregáveis: RIPD, política de acesso e plano de resposta a incidentes."}, {"frente": "Qualidade", "time": "Regulatório", "nome": "Dossiê da embalagem (migração, vedação, choque térmico)", "tipo": "REG", "segs": [[24, 36]], "nota": "Dossiê da embalagem.\n\nO que será feito: reunir ensaios de migração, inércia química, vedação e choque térmico (−25 °C a 128 °C) do frasco, conforme a RDC 171 e a NT rBLH 31.21.\n\nCritério de sucesso: todos os ensaios aprovados por laboratório acreditado.\n\nEntregáveis: dossiê técnico da embalagem."}, {"frente": "Qualidade", "time": "Regulatório", "nome": "Auditoria de conformidade na operação assistida", "tipo": "REG", "segs": [[40, 57]], "nota": ""}, {"frente": "Qualidade", "time": "Regulatório", "nome": "Dossiê final e Termo de Aceite", "tipo": "TRF", "segs": [[60, 65]], "nota": ""}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Requisitos e arquitetura eletrônica", "tipo": "PRJ", "segs": [[2, 4]], "nota": "Arquitetura do registrador (datalogger).\n\nO que será feito: definir sensores (ar e sonda simulante), microcontrolador BLE, bateria para −30 °C, memória e gabinete.\n\nCritério de sucesso: arquitetura revisada, com orçamento de energia para ≥ 12 meses.\n\nEntregáveis: especificação de requisitos e diagrama de blocos."}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Protótipo v1 (PCB e firmware base)", "tipo": "DEV", "segs": [[5, 10]], "nota": "Protótipo v1 do registrador.\n\nO que será feito: projeto e fabricação da placa (PCB), montagem e firmware básico de leitura e registro.\n\nCritério de sucesso: erro ≤ ±0,5 °C contra termômetro de referência; registro contínuo por 7 dias.\n\nEntregáveis: esquemáticos, PCB v1 montada, firmware v0.1."}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Ensaios a frio, consumo e precisão", "tipo": "ENS", "segs": [[10, 13]], "nota": ""}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Protótipo v2 e lote de 20 unidades para a PoC", "tipo": "DEV", "segs": [[12, 18]], "nota": "Protótipo v2 e lote da PoC.\n\nO que será feito: revisão da placa, sensor de tampa, alerta luminoso/sonoro e montagem de 20 unidades para a PoC.\n\nCritério de sucesso: 20 unidades calibradas e funcionando a −25 °C.\n\nEntregáveis: lote de 20 registradores e relatório de calibração."}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Versão de produção (DFM, IP67, lote de 100)", "tipo": "DEV", "segs": [[20, 28]], "nota": "Versão de produção do registrador.\n\nO que será feito: projeto para fabricação (DFM), gabinete IP67 lavável com álcool 70%, lote piloto de 100 unidades.\n\nCritério de sucesso: taxa de falha < 2% no lote; custo unitário dentro da meta.\n\nEntregáveis: projeto de produção e lote de 100 unidades."}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Homologação ANATEL e calibração RBC", "tipo": "REG", "segs": [[27, 34]], "nota": "Homologação ANATEL e calibração.\n\nO que será feito: ensaios em laboratório acreditado e certificação por organismo designado (OCD); procedimento de calibração rastreável à RBC (NT 44.21).\n\nCritério de sucesso: certificado ANATEL emitido.\n\nEntregáveis: certificado de homologação e procedimento de calibração."}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Suporte técnico na operação assistida", "tipo": "IMP", "segs": [[38, 60]], "nota": ""}, {"frente": "Hardware", "time": "Hardware A – Registrador", "nome": "Documentação e entrega (esquemáticos, firmware)", "tipo": "TRF", "segs": [[57, 65]], "nota": ""}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Requisitos e conceito do frasco e do tanque", "tipo": "PRJ", "segs": [[2, 5]], "nota": ""}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Simulação CFD e dimensionamento do PCM", "tipo": "PRJ", "segs": [[4, 12]], "nota": "Simulação térmica (CFD) e dimensionamento do PCM.\n\nO que será feito: simular o tanque e a caixa de rota em cenários de 30–40 °C, definindo espessura do isolante e massa de material de mudança de fase.\n\nCritério de sucesso: autonomia simulada ≥ 12 h abaixo de −1 °C a 35 °C.\n\nEntregáveis: modelo CFD validado e relatório de dimensionamento."}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Prototipagem 3D e seleção de materiais", "tipo": "DEV", "segs": [[7, 15]], "nota": "Prototipagem e seleção de materiais.\n\nO que será feito: protótipos do frasco e do tanque em impressão 3D; triagem de polímeros translúcidos resistentes a −25 °C e 128 °C.\n\nCritério de sucesso: ≥ 2 materiais candidatos aprovados em testes preliminares.\n\nEntregáveis: protótipos funcionais e matriz de seleção de materiais."}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Ensaios térmicos e de conformidade da PoC", "tipo": "ENS", "segs": [[12, 18]], "nota": "Ensaios térmicos e de conformidade da PoC.\n\nO que será feito: ensaios em câmara climática (tanque e caixa) e testes de vedação, queda e choque térmico do frasco.\n\nCritério de sucesso: autonomia medida ≥ 12 h; frasco sem falhas de vedação.\n\nEntregáveis: relatórios de ensaio da PoC."}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Refinamento do projeto e moldes de produção", "tipo": "DEV", "segs": [[19, 27]], "nota": "Refinamento do projeto e ferramental.\n\nO que será feito: ajustar o projeto após a PoC e contratar moldes de produção do frasco e do tanque.\n\nCritério de sucesso: primeiras peças do molde aprovadas dimensionalmente.\n\nEntregáveis: desenhos de produção e moldes."}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Lote piloto e ensaios de migração e choque térmico", "tipo": "ENS", "segs": [[25, 31]], "nota": ""}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Suporte na operação assistida", "tipo": "IMP", "segs": [[38, 53]], "nota": ""}, {"frente": "Hardware", "time": "Hardware B – Frasco e tanque", "nome": "Documentação técnica e especificações", "tipo": "TRF", "segs": [[53, 65]], "nota": ""}, {"frente": "Hardware", "time": "Hardware C – Indicador", "nome": "Revisão de literatura e triagem de formulações", "tipo": "PES", "segs": [[2, 6]], "nota": "Triagem do indicador de descongelamento.\n\nO que será feito: revisão de literatura e patentes; seleção de fluidos e matrizes com limiar próximo de −1 °C.\n\nCritério de sucesso: ≥ 3 formulações candidatas definidas.\n\nEntregáveis: relatório de triagem."}, {"frente": "Hardware", "time": "Hardware C – Indicador", "nome": "Benchmark de indicadores comerciais (plano B)", "tipo": "ENS", "segs": [[3, 8]], "nota": "Benchmark de indicadores comerciais (plano B).\n\nO que será feito: adquirir e testar indicadores comerciais de descongelamento como comparação e contingência.\n\nCritério de sucesso: curvas de resposta levantadas para ≥ 3 produtos.\n\nEntregáveis: relatório comparativo."}, {"frente": "Hardware", "time": "Hardware C – Indicador", "nome": "Formulação e protótipos de bancada", "tipo": "DEV", "segs": [[5, 13]], "nota": "Formulação e protótipos de bancada do indicador.\n\nO que será feito: preparar o reservatório, a barreira de ativação e a matriz absorvente; montar o clipe externo ao frasco.\n\nCritério de sucesso: protótipo irreversível após 3 ciclos de recongelamento.\n\nEntregáveis: protótipos de bancada e protocolo de fabricação."}, {"frente": "Hardware", "time": "Hardware C – Indicador", "nome": "Ensaios de limiar, irreversibilidade e manuseio", "tipo": "ENS", "segs": [[10, 16]], "nota": ""}, {"frente": "Hardware", "time": "Hardware C – Indicador", "nome": "Proteção da propriedade intelectual", "tipo": "REG", "segs": [[16, 23]], "nota": "Proteção da propriedade intelectual.\n\nO que será feito: busca de anterioridade e depósito de patente ou modelo de utilidade com a CTIT/UFMG.\n\nCritério de sucesso: pedido depositado no INPI.\n\nEntregáveis: pedido de patente/modelo de utilidade."}, {"frente": "Hardware", "time": "Hardware C – Indicador", "nome": "Escalonamento do indicador e do clipe", "tipo": "DEV", "segs": [[19, 30]], "nota": ""}, {"frente": "Hardware", "time": "Hardware C – Indicador", "nome": "Documentação e transferência do indicador", "tipo": "TRF", "segs": [[34, 37]], "nota": ""}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Arquitetura de dados, LGPD e requisitos de TI", "tipo": "PRJ", "segs": [[3, 7]], "nota": "Arquitetura de software e dados.\n\nO que será feito: modelo de dados (frasco, doadora pseudonimizada, coleta, caixa, rota), requisitos de TI e de segurança da FHEMIG, escolha de hospedagem.\n\nCritério de sucesso: arquitetura aprovada pela TI da FHEMIG.\n\nEntregáveis: documento de arquitetura e modelo de dados."}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Comunicação BLE e app de coleta (MVP)", "tipo": "DEV", "segs": [[7, 13]], "nota": ""}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Backend e painel do BLH (MVP da PoC)", "tipo": "DEV", "segs": [[8, 18]], "nota": "Backend e painel do BLH (MVP).\n\nO que será feito: API, banco de dados e painel web com a planilha da NT 19.21 gerada automaticamente e o aceite na recepção.\n\nCritério de sucesso: 100% dos dados dos registradores da PoC recuperados e exibidos.\n\nEntregáveis: MVP em ambiente de homologação."}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Modelo de estimativa de autonomia térmica", "tipo": "DEV", "segs": [[10, 30]], "nota": "Modelo de estimativa de autonomia térmica.\n\nO que será feito: modelo que prevê quanto tempo de frio resta na caixa a partir da curva de temperatura (modelo físico + aprendizado com dados das rotas).\n\nCritério de sucesso: erro médio ≤ 30 min na previsão de cruzamento de −1 °C.\n\nEntregáveis: modelo treinado e embarcado no registrador/painel."}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Versão de produção: segurança e integrações", "tipo": "DEV", "segs": [[20, 34]], "nota": ""}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Testes de integração e carga", "tipo": "ENS", "segs": [[31, 36]], "nota": ""}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Implantação em produção e suporte", "tipo": "IMP", "segs": [[36, 60]], "nota": "Implantação em produção.\n\nO que será feito: colocar o sistema no ambiente indicado pela FHEMIG, monitorar e corrigir falhas.\n\nCritério de sucesso: disponibilidade ≥ 99% no período assistido.\n\nEntregáveis: sistema em produção e registro de incidentes."}, {"frente": "Software", "time": "Software A – Dados do registrador", "nome": "Entrega do código-fonte e documentação", "tipo": "TRF", "segs": [[57, 65]], "nota": ""}, {"frente": "Software", "time": "Software B – Usuário final", "nome": "Pesquisa com doadoras e equipes (UX)", "tipo": "PES", "segs": [[5, 10]], "nota": "Pesquisa com usuários (UX).\n\nO que será feito: entrevistas e observação com doadoras, motoristas e equipe do BLH sobre a rotina de coleta e recepção.\n\nCritério de sucesso: ≥ 15 participantes ouvidos; jornada atual mapeada.\n\nEntregáveis: relatório de pesquisa e personas."}, {"frente": "Software", "time": "Software B – Usuário final", "nome": "Jornada da doadora e protótipo navegável", "tipo": "PRJ", "segs": [[10, 16]], "nota": ""}, {"frente": "Software", "time": "Software B – Usuário final", "nome": "App da doadora e das unidades receptoras", "tipo": "DEV", "segs": [[19, 31]], "nota": "App da doadora e das unidades receptoras.\n\nO que será feito: orientações de ordenha e armazenamento, leitura do QR do frasco, agendamento e acompanhamento da doação; visão para unidades receptoras.\n\nCritério de sucesso: fluxo completo testado com usuários reais.\n\nEntregáveis: aplicativo em versão de produção."}, {"frente": "Software", "time": "Software B – Usuário final", "nome": "Testes de usabilidade (SUS)", "tipo": "ENS", "segs": [[30, 34]], "nota": ""}, {"frente": "Software", "time": "Software B – Usuário final", "nome": "Capacitação e materiais educativos", "tipo": "IMP", "segs": [[36, 53]], "nota": "Capacitação e materiais educativos.\n\nO que será feito: treinamentos para equipes do BLH e dos postos e materiais para doadoras.\n\nCritério de sucesso: 100% das equipes envolvidas capacitadas; SUS ≥ 70.\n\nEntregáveis: manuais, vídeos e registro das capacitações."}, {"frente": "Software", "time": "Software B – Usuário final", "nome": "Entrega e documentação", "tipo": "TRF", "segs": [[57, 65]], "nota": ""}], "marcos": [{"s": 2, "t": "M1 · Início do projeto", "d": "Marco M1 – Início do projeto.\nEquipe da Fase I contratada, escritório operando e plano detalhado aprovado pela coordenação."}, {"s": 4, "t": "M2 · Indicadores pactuados", "d": "Marco M2 – Indicadores pactuados.\nProdutos da PoC, indicadores de sucesso e parâmetros mínimos de aceite confirmados por escrito com a FHEMIG."}, {"s": 9, "t": "M3 · Linha de base", "d": "Marco M3 – Linha de base concluída.\nRelatório com excursões térmicas, tempos de rota e descarte por causa no sistema atual."}, {"s": 16, "t": "M4 · Gate do indicador", "d": "Marco M4 – Gate go/no-go do indicador.\nDecisão objetiva entre o indicador próprio (plano A) e o comercial (plano B) para a PoC."}, {"s": 18, "t": "M5 · Entrega da PoC", "d": "Marco M5 – Entrega da Prova de Conceito (fim da Fase I).\nA FHEMIG tem até 30 dias para o Relatório de Avaliação e a Manifestação de Interesse de Continuidade, que liberam a 2ª parcela."}, {"s": 28, "t": "M6 · Projeto congelado", "d": "Marco M6 – Projeto congelado (design freeze).\nVersões de produção do frasco, do tanque e do registrador aprovadas; início do piloto."}, {"s": 34, "t": "M7 · ANATEL e dossiê", "d": "Marco M7 – Homologação ANATEL e dossiê da embalagem.\nCertificado do registrador emitido e ensaios do frasco aprovados."}, {"s": 37, "t": "M8 · Solução em produção", "d": "Marco M8 – Solução em produção (fim da Fase II).\nRelatório de Indicadores de Sucesso + concessão de direitos de uso; a FHEMIG emite a Manifestação de Interesse na Operação Assistida (3ª parcela)."}, {"s": 52, "t": "M9 · Revisão da operação", "d": "Marco M9 – Revisão intermediária da operação assistida.\nAvaliação dos indicadores em produção e ajustes finais."}, {"s": 65, "t": "M10 · Entrega final", "d": "Marco M10 – Entrega final (fim da Fase III).\nCódigo-fonte, documentação, especificações e Termo de Aceite da Entrega Final assinado pela FHEMIG."}], "fases": [{"a": 1, "b": 18, "n": "Fase I – Prova de Conceito (meses 1–8)"}, {"a": 19, "b": 37, "n": "Fase II – Desenvolvimento da Solução (meses 9–17)"}, {"a": 38, "b": 65, "n": "Fase III – Operação Assistida (meses 18–30)"}], "pos": [{"id": "p1", "inc": true, "time": "Gestão do Projeto", "nome": "Coordenador (professor da Escola de Engenharia)", "cargo": "Coordenador", "nivel": "Sênior", "fte": 0.1, "ini": 1, "fim": 30, "vol": 0, "bonus": 0}, {"id": "p2", "inc": true, "time": "Gestão do Projeto", "nome": "Gerente de Projeto", "cargo": "Gerente", "nivel": "Pleno", "fte": 0.75, "ini": 1, "fim": 30, "vol": 0, "bonus": 0}, {"id": "p3", "inc": true, "time": "Gestão do Projeto", "nome": "Analista – Engenharias II (1)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p4", "inc": false, "time": "Gestão do Projeto", "nome": "Analista – Engenharias II (2)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p5", "inc": true, "time": "Relações Institucionais", "nome": "Analista – Gestão de saúde pública (1)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 27, "vol": 3, "bonus": 0}, {"id": "p6", "inc": false, "time": "Relações Institucionais", "nome": "Analista – Gestão de saúde pública (2)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 27, "vol": 3, "bonus": 0}, {"id": "p7", "inc": false, "time": "Relações Institucionais", "nome": "Analista – Gestão de saúde privada", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 14, "vol": 3, "bonus": 0}, {"id": "p8", "inc": true, "time": "Relações Institucionais", "nome": "Analista – Relações Públicas", "cargo": "Analista", "nivel": "Pleno", "fte": 0.5, "ini": 10, "fim": 23, "vol": 14, "bonus": 0}, {"id": "p9", "inc": true, "time": "Engenharia de Qualidade", "nome": "Analista – Engenharia de Alimentos (mestre)", "cargo": "Analista", "nivel": "Sênior", "fte": 1.0, "ini": 1, "fim": 30, "vol": 0, "bonus": 0}, {"id": "p10", "inc": true, "time": "Engenharia de Qualidade", "nome": "Analista – Engenharias II/III (1)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p11", "inc": true, "time": "Engenharia de Qualidade", "nome": "Analista – Engenharias II/III (2)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p12", "inc": false, "time": "Engenharia de Qualidade", "nome": "Analista – Engenharias II/III (3)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 3, "fim": 20, "vol": 3, "bonus": 0}, {"id": "p13", "inc": true, "time": "Engenharia de Qualidade", "nome": "Analista – Farmácia (1)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 4, "fim": 17, "vol": 3, "bonus": 0}, {"id": "p14", "inc": false, "time": "Engenharia de Qualidade", "nome": "Analista – Farmácia (2)", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 4, "fim": 17, "vol": 3, "bonus": 0}, {"id": "p15", "inc": true, "time": "Hardware A – Registrador", "nome": "Projetista – Engenharias IV (1)", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p16", "inc": true, "time": "Hardware A – Registrador", "nome": "Projetista – Engenharias IV (2)", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p17", "inc": true, "time": "Hardware A – Registrador", "nome": "Projetista – Engenharias IV (3)", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 3, "fim": 10, "vol": 3, "bonus": 0}, {"id": "p18", "inc": true, "time": "Hardware B – Frasco e tanque", "nome": "Projetista – Engenharias II/III (mestre)", "cargo": "Projetista", "nivel": "Sênior", "fte": 1.0, "ini": 1, "fim": 30, "vol": 0, "bonus": 0}, {"id": "p19", "inc": true, "time": "Hardware B – Frasco e tanque", "nome": "Projetista – Simulação CFD (1)", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 2, "fim": 12, "vol": 3, "bonus": 0}, {"id": "p20", "inc": true, "time": "Hardware B – Frasco e tanque", "nome": "Projetista – Simulação CFD (2)", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 2, "fim": 8, "vol": 3, "bonus": 0}, {"id": "p21", "inc": true, "time": "Hardware C – Indicador", "nome": "Projetista – Engenharias II (mestre)", "cargo": "Projetista", "nivel": "Sênior", "fte": 0.5, "ini": 1, "fim": 17, "vol": 0, "bonus": 0}, {"id": "p22", "inc": true, "time": "Hardware C – Indicador", "nome": "Projetista – Engenharias II/III", "cargo": "Projetista", "nivel": "Pleno", "fte": 0.5, "ini": 1, "fim": 17, "vol": 17, "bonus": 0}, {"id": "p23", "inc": true, "time": "Software A – Dados do registrador", "nome": "Projetista – Backend (1)", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 2, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p24", "inc": true, "time": "Software A – Dados do registrador", "nome": "Projetista – Backend (2)", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 2, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p25", "inc": true, "time": "Software A – Dados do registrador", "nome": "Projetista – Frontend", "cargo": "Projetista", "nivel": "Pleno", "fte": 1.0, "ini": 3, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p26", "inc": true, "time": "Software A – Dados do registrador", "nome": "Analista – Ciência de dados", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 5, "fim": 14, "vol": 3, "bonus": 0}, {"id": "p27", "inc": true, "time": "Software B – Usuário final", "nome": "Projetista – Fullstack", "cargo": "Projetista", "nivel": "Pleno", "fte": 0.5, "ini": 6, "fim": 30, "vol": 25, "bonus": 0}, {"id": "p28", "inc": true, "time": "Software B – Usuário final", "nome": "Analista – Enfermagem", "cargo": "Analista", "nivel": "Pleno", "fte": 0.5, "ini": 3, "fim": 25, "vol": 23, "bonus": 0}, {"id": "p29", "inc": true, "time": "Regulatório", "nome": "Analista – Engenharia", "cargo": "Analista", "nivel": "Pleno", "fte": 1.0, "ini": 1, "fim": 30, "vol": 3, "bonus": 0}, {"id": "p30", "inc": true, "time": "Regulatório", "nome": "Analista Jr – Técnico em Análises Clínicas (1)", "cargo": "Analista Jr", "nivel": "Júnior", "fte": 0.5, "ini": 3, "fim": 17, "vol": 15, "bonus": 0}, {"id": "p31", "inc": false, "time": "Regulatório", "nome": "Analista Jr – Técnico em Análises Clínicas (2)", "cargo": "Analista Jr", "nivel": "Júnior", "fte": 0.5, "ini": 3, "fim": 17, "vol": 15, "bonus": 0}], "times": ["Gestão do Projeto", "Relações Institucionais", "Engenharia de Qualidade", "Regulatório", "Hardware A – Registrador", "Hardware B – Frasco e tanque", "Hardware C – Indicador", "Software A – Dados do registrador", "Software B – Usuário final"], "cargos": [{"n": "Coordenador", "base": 0}, {"n": "Gerente", "base": 5070}, {"n": "Projetista", "base": 2100}, {"n": "Analista", "base": 1800}, {"n": "Analista Jr", "base": 1400}], "niveis": [{"n": "Júnior", "f": 0.8}, {"n": "Pleno", "f": 1.0}, {"n": "Sênior", "f": 1.2}], "itens": [{"id": "i1", "grupo": "Pessoal", "item": "Bolsas da equipe executora (posições incluídas)", "cat": "Bolsas", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "R", "obs": "Calculado na aba Calculadora de Pessoal", "unit": null, "auto": "bolsas"}, {"id": "i2", "grupo": "Software", "item": "Claude Team – assento Premium (Claude Code)", "cat": "Software", "qtd": 14, "meses": 24, "origem": "FAPEMIG", "fase": "R", "obs": "US$ 100/assento/mês (plano anual); times de hardware e software e gerente; 24 meses de uso", "unit": null, "usd": 100}, {"id": "i3", "grupo": "Software", "item": "Claude Team – assento Standard", "cat": "Software", "qtd": 10, "meses": 24, "origem": "FAPEMIG", "fase": "R", "obs": "US$ 20/assento/mês (plano anual); demais membros ativos", "unit": null, "usd": 20}, {"id": "i4", "grupo": "Escritório", "item": "Mesas de trabalho", "cat": "Mobiliário (não financiável)", "qtd": 15, "meses": 1, "origem": "Contrapartida", "fase": "I", "obs": "Mobiliário é vedado com recurso FAPEMIG (item 10.1 a)", "unit": 900}, {"id": "i5", "grupo": "Escritório", "item": "Cadeiras ergonômicas", "cat": "Mobiliário (não financiável)", "qtd": 15, "meses": 1, "origem": "Contrapartida", "fase": "I", "obs": "Idem", "unit": 1200}, {"id": "i6", "grupo": "Escritório", "item": "Mesa e cadeiras para sala de reunião", "cat": "Mobiliário (não financiável)", "qtd": 1, "meses": 1, "origem": "Contrapartida", "fase": "I", "obs": "Idem", "unit": 6000}, {"id": "i7", "grupo": "Escritório", "item": "Armários e gaveteiros", "cat": "Mobiliário (não financiável)", "qtd": 4, "meses": 1, "origem": "Contrapartida", "fase": "I", "obs": "Idem", "unit": 1100}, {"id": "i8", "grupo": "Escritório", "item": "Monitores 24\"", "cat": "Equipamento / material permanente", "qtd": 15, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "Um por estação de trabalho", "unit": 950}, {"id": "i9", "grupo": "Escritório", "item": "Tela para sala de reunião", "cat": "Equipamento / material permanente", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "", "unit": 4500}, {"id": "i10", "grupo": "Escritório", "item": "Rede (switch, Wi-Fi, cabeamento) e nobreaks", "cat": "Equipamento / material permanente", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "", "unit": 7000}, {"id": "i11", "grupo": "Equipamentos", "item": "Notebooks", "cat": "Equipamento / material permanente", "qtd": 20, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "Configuração para CAD, CFD e desenvolvimento", "unit": 6500}, {"id": "i12", "grupo": "Equipamentos", "item": "Impressora 3D Bambu Lab H2D Pro (filamento)", "cat": "Equipamento / material permanente", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "Referência US$ 3.799; preço no Brasil a cotar", "unit": 38000}, {"id": "i13", "grupo": "Equipamentos", "item": "Bancada de eletrônica (estação de solda e retrabalho, osciloscópio, fonte)", "cat": "Equipamento / material permanente", "qtd": 1, "meses": 1, "origem": "Contrapartida", "fase": "I", "obs": "Equipamentos já disponíveis no Laboratório de Bioengenharia", "unit": 25000}, {"id": "i14", "grupo": "Consumo", "item": "Filamentos e insumos de impressão 3D", "cat": "Material de consumo", "qtd": 1, "meses": 30, "origem": "FAPEMIG", "fase": "R", "obs": "", "unit": 600}, {"id": "i15", "grupo": "Consumo", "item": "Material para fabricação de PCB (laminados, máscara, químicos, fresas)", "cat": "Material de consumo", "qtd": 1, "meses": 22, "origem": "FAPEMIG", "fase": "R", "obs": "Fases I e II", "unit": 800}, {"id": "i16", "grupo": "Consumo", "item": "Componentes eletrônicos para protótipos (v1 e v2)", "cat": "Material de consumo", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "", "unit": 18000}, {"id": "i17", "grupo": "Consumo", "item": "Componentes do lote piloto de registradores", "cat": "Material de consumo", "qtd": 50, "meses": 1, "origem": "FAPEMIG", "fase": "II", "obs": "BOM estimada por unidade; piloto", "unit": 220}, {"id": "i18", "grupo": "Consumo", "item": "Componentes do lote de produção de registradores", "cat": "Material de consumo", "qtd": 50, "meses": 1, "origem": "FAPEMIG", "fase": "III", "obs": "Unidades para a operação assistida", "unit": 220}, {"id": "i19", "grupo": "Consumo", "item": "Insumos de laboratório (indicador, PCM, frascos, reagentes)", "cat": "Material de consumo", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "", "unit": 25000}, {"id": "i20", "grupo": "Serviços", "item": "Fabricação e montagem de PCB (lotes externos)", "cat": "Serviços de terceiros", "qtd": 3, "meses": 1, "origem": "FAPEMIG", "fase": "II", "obs": "Lotes do piloto", "unit": 4000}, {"id": "i21", "grupo": "Serviços", "item": "Fabricação e montagem de PCB (lotes de produção)", "cat": "Serviços de terceiros", "qtd": 3, "meses": 1, "origem": "FAPEMIG", "fase": "III", "obs": "Lotes para a operação assistida", "unit": 4000}, {"id": "i22", "grupo": "Serviços", "item": "Molde de produção do frasco", "cat": "Serviços de terceiros", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "II", "obs": "Só o molde do frasco; referência US$ 2–15 mil por molde", "unit": 45000}, {"id": "i23", "grupo": "Serviços", "item": "Fabricação de tanques em pequena série (impressão 3D/termoformagem)", "cat": "Serviços de terceiros", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "III", "obs": "Tanques para os municípios do interior na operação assistida", "unit": 15000}, {"id": "i24", "grupo": "Serviços", "item": "Ensaios de migração e conformidade da embalagem", "cat": "Serviços de terceiros", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "II", "obs": "Laboratório acreditado (ex.: ITAL/CETEA)", "unit": 30000}, {"id": "i25", "grupo": "Serviços", "item": "Homologação ANATEL do registrador", "cat": "Serviços de terceiros", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "II", "obs": "OCD + laboratório", "unit": 30000}, {"id": "i26", "grupo": "Serviços", "item": "Esterilização (radiação gama) de lotes de frascos", "cat": "Serviços de terceiros", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "III", "obs": "Lotes para a operação assistida", "unit": 8000}, {"id": "i27", "grupo": "Serviços", "item": "Calibração rastreável (RBC) e análises laboratoriais", "cat": "Serviços de terceiros", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "I", "obs": "", "unit": 12000}, {"id": "i28", "grupo": "Serviços", "item": "Depósito de patente / modelo de utilidade (INPI)", "cat": "Proteção da propriedade intelectual", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "II", "obs": "", "unit": 8000}, {"id": "i29", "grupo": "Serviços", "item": "Serviços diversos (transporte de amostras, design gráfico, eventos técnicos)", "cat": "Serviços de terceiros", "qtd": 1, "meses": 1, "origem": "FAPEMIG", "fase": "R", "obs": "", "unit": 15000}, {"id": "i30", "grupo": "Contrapartida", "item": "Trabalho voluntário da equipe (período de experiência)", "cat": "Contrapartida econômica", "qtd": 1, "meses": 1, "origem": "Contrapartida", "fase": "R", "obs": "Valorado pela bolsa equivalente; termo de adesão ao serviço voluntário (Lei 9.608/1998) e registro de atividades", "unit": null, "auto": "vol"}, {"id": "i31", "grupo": "Contrapartida", "item": "Infraestrutura do Laboratório de Bioengenharia e horas técnicas UFMG", "cat": "Contrapartida econômica", "qtd": 1, "meses": 1, "origem": "Contrapartida", "fase": "R", "obs": "Completa a contrapartida mínima de 10%", "unit": null, "auto": "cpx"}]};
+
+/* ---------- Formatação ---------- */
+const nf = (d=0)=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtBRL = v=>'R$ '+nf(0).format(Math.round(v||0));
+const fmtBRLc = v=>{ const a=Math.abs(v||0); return a>=1e6?'R$ '+nf(2).format(v/1e6)+' mi':a>=1e3?'R$ '+nf(0).format(v/1e3)+' mil':'R$ '+nf(0).format(v||0); };
+const fmtNum = (v,d=1)=>nf(d).format(v||0);
+const fmtPct = (v,d=0)=>nf(d).format((v||0)*100)+'%';
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum = (a,f=x=>x)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const uid = ()=>Math.random().toString(36).slice(2,9);
+const clone = o=>JSON.parse(JSON.stringify(o));
+const PAL = ['#00594F','#5BBFB0','#3456E3','#5A4ED4','#FF9B5E','#FFD91A','#5AA65E','#D676EB','#FF4F61','#A78BFA','#FF70A6','#8AA894'];
+
+/* ---------- Estado ---------- */
+const STORE='matera-painel-v1';
+const PARAM_DEF = {horas:40,dur:30,bonusMarco:0.10,marcos:[8,17,30],fases:[1,9,18],volPct:1,cambio:5.5,iof:0.035,doa:0.05,taxa:0.03,teto:2000000,meta:1800000,cpMin:0.10};
+function baseState(){ return {params:clone(PARAM_DEF),cargos:clone(DADOS.cargos),niveis:clone(DADOS.niveis),times:clone(DADOS.times),pos:clone(DADOS.pos),itens:clone(DADOS.itens),hist:[],cenarios:[],ui:{team:'',expl:{met:'custo',dim:'mes',tipo:'barras',team:''},cmpA:'base',cmpB:'atual'}}; }
+let S, UNDO=[];
+function load(){ try{ const raw=localStorage.getItem(STORE); if(raw){ const o=JSON.parse(raw); S=Object.assign(baseState(),o); S.params=Object.assign(clone(PARAM_DEF),o.params||{}); return; } }catch(e){} S=baseState(); }
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
+const BASE = (()=>{ const b={params:clone(PARAM_DEF),cargos:clone(DADOS.cargos),niveis:clone(DADOS.niveis),pos:clone(DADOS.pos),itens:clone(DADOS.itens)}; return b; })();
+function snap(st=S){ return clone({params:st.params,cargos:st.cargos,niveis:st.niveis,pos:st.pos,itens:st.itens,times:st.times}); }
+/* commit: aplica a mudança, registra no histórico com o impacto no total */
+function commit(desc,fn,{silent=false}={}){
+  const before=calc(S); UNDO.push(snap()); if(UNDO.length>40) UNDO.shift();
+  fn(S); const after=calc(S);
+  S.hist.unshift({ts:Date.now(),desc,antes:before.tot.solicitado,depois:after.tot.solicitado,fteAntes:before.ftePico,fteDepois:after.ftePico});
+  if(S.hist.length>500) S.hist.length=500;
+  save(); CALC=null; if(!silent) render();
+}
+function undo(){ const s=UNDO.pop(); if(!s){ toast('Nada para desfazer.'); return; } Object.assign(S,s); S.hist.unshift({ts:Date.now(),desc:'Desfazer última alteração',antes:null,depois:calc(S).tot.solicitado}); save(); CALC=null; render(); toast('Alteração desfeita.'); }
+
+/* ---------- Motor de cálculo (mesma lógica da planilha) ---------- */
+let CALC=null;
+const C = ()=>CALC||(CALC=calc(S));
+function faseDoMes(m,p){ const f=p.fases; return m>=f[2]?2:m>=f[1]?1:0; }
+function mesesFase(k,p){ const f=p.fases, d=p.dur; return k===0?f[1]-f[0]:k===1?f[2]-f[1]:d-f[2]+1; }
+function bolsaMensal(ps,st){ const cg=st.cargos.find(c=>c.n===ps.cargo), nv=st.niveis.find(n=>n.n===ps.nivel); if(!cg||!nv) return 0; return cg.base*nv.f*(+ps.fte||0)*(1+(+ps.bonus||0)); }
+function catGrupo(it){ if(it.auto==='bolsas') return 'Bolsas'; if(it.cat==='Software') return 'Software'; if(/permanente/i.test(it.cat)) return 'Equipamentos'; if(/consumo/i.test(it.cat)) return 'Consumo'; if(/Serviços|intelectual/i.test(it.cat)) return 'Serviços'; return 'Outros'; }
+const CATS=['Bolsas','Software','Equipamentos','Consumo','Serviços'];
+const CAT_COR={Bolsas:'#00594F',Software:'#5A4ED4',Equipamentos:'#FF9B5E',Consumo:'#FFD91A',Serviços:'#5BBFB0',Outros:'#9AA5A1'};
+function calc(st){
+  const p=st.params, D=Math.max(1,+p.dur||30), M=Array.from({length:D},(_,i)=>i+1);
+  const isMarco=m=>(p.marcos||[]).includes(m);
+  const pos=st.pos.map(ps=>{ const b=bolsaMensal(ps,st), ini=+ps.ini||1, fim=Math.min(+ps.fim||D,D), vol=Math.max(0,+ps.vol||0);
+    const act=M.map(m=>ps.inc&&m>=ini&&m<=fim), paid=M.map((m,i)=>act[i]&&m>=ini+vol);
+    const bolsas=M.map((m,i)=>paid[i]?b*(1+(isMarco(m)?p.bonusMarco:0)):0), volv=M.map((m,i)=>act[i]&&!paid[i]?b*p.volPct:0);
+    return {...ps,bolsa:b,act,paid,bolsas,volv,totBolsa:sum(bolsas),totVol:sum(volv),meses:sum(act,x=>x?1:0)}; });
+  const fte=M.map((m,i)=>sum(pos,q=>q.act[i]?q.fte:0)), hc=M.map((m,i)=>sum(pos,q=>q.act[i]?1:0));
+  const bolsas=M.map((m,i)=>sum(pos,q=>q.bolsas[i])), volM=M.map((m,i)=>sum(pos,q=>q.volv[i]));
+  const fteTeam={}; st.times.forEach(t=>fteTeam[t]=M.map((m,i)=>sum(pos.filter(q=>q.time===t),q=>q.act[i]?q.fte:0)));
+  const totBolsas=sum(bolsas), totVol=sum(volM);
+  // itens
+  const itens=st.itens.map(it=>{ let unit=it.unit; if(it.usd!=null) unit=it.usd*p.cambio*(1+p.iof);
+    if(it.auto==='bolsas') unit=totBolsas; if(it.auto==='vol') unit=totVol;
+    return {...it,unitCalc:+unit||0,total:(+it.qtd||0)*(+it.meses||0)*(+unit||0),grupo2:catGrupo(it)}; });
+  const fap=itens.filter(i=>i.origem==='FAPEMIG');
+  const solicitado=sum(fap,i=>i.total);
+  const cpMinimo=solicitado*p.cpMin;
+  const cpOutros=sum(itens.filter(i=>i.origem==='Contrapartida'&&i.auto!=='cpx'),i=>i.total);
+  itens.filter(i=>i.auto==='cpx').forEach(i=>{ i.unitCalc=Math.max(0,cpMinimo-cpOutros); i.total=(+i.qtd||0)*(+i.meses||0)*i.unitCalc; });
+  const cpDecl=sum(itens.filter(i=>i.origem==='Contrapartida'),i=>i.total);
+  // distribuição mensal do recurso FAPEMIG por categoria
+  const mensal={}; CATS.concat('Outros').forEach(c=>mensal[c]=M.map(()=>0));
+  fap.forEach(it=>{ const g=it.grupo2;
+    if(it.auto==='bolsas'){ M.forEach((m,i)=>mensal.Bolsas[i]+=bolsas[i]); return; }
+    if(it.fase==='R'){ M.forEach((m,i)=>mensal[g][i]+=it.total/D); return; }
+    const k=it.fase==='I'?0:it.fase==='II'?1:2, ms=M.filter(m=>faseDoMes(m,p)===k);
+    ms.forEach(m=>mensal[g][m-1]+=it.total/Math.max(1,ms.length)); });
+  const gastoM=M.map((m,i)=>sum(Object.values(mensal),a=>a[i]));
+  const fase=[0,1,2].map(k=>sum(M.filter(m=>faseDoMes(m,p)===k),m=>gastoM[m-1]));
+  const parcela=solicitado/3;
+  // liberação acumulada das parcelas (início de cada fase) x gasto acumulado
+  let acG=0; const acum=M.map((m,i)=>(acG+=gastoM[i]));
+  const lib=M.map(m=>parcela*(1+(m>=p.fases[1]?1:0)+(m>=p.fases[2]?1:0)));
+  const deficit=M.map((m,i)=>Math.max(0,acum[i]-lib[i]));
+  const doa=solicitado*p.doa, taxa=solicitado*p.taxa;
+  const porCat={}; fap.forEach(i=>porCat[i.grupo2]=(porCat[i.grupo2]||0)+i.total);
+  const porTime={}; st.times.forEach(t=>porTime[t]={bolsa:0,vol:0,fte:0,n:0}); pos.forEach(q=>{ if(!q.inc) return; const o=porTime[q.time]||(porTime[q.time]={bolsa:0,vol:0,fte:0,n:0}); o.bolsa+=q.totBolsa; o.vol+=q.totVol; o.fte+=+q.fte; o.n++; });
+  const r={M,D,pos,fte,hc,bolsas,volM,fteTeam,itens,mensal,gastoM,fase,parcela,acum,lib,deficit,porCat,porTime,
+    ftePico:Math.max(...fte,0),hcPico:Math.max(...hc,0),totBolsas,totVol,
+    tot:{solicitado,doa,taxa,comTaxas:solicitado+doa+taxa,teto:p.teto,saldoTeto:p.teto-solicitado,meta:p.meta,folgaMeta:p.meta-solicitado,cpMinimo,cpDecl}};
+  r.alertas=alertas(r,st); return r;
+}
+function alertas(r,st){ const a=[], p=st.params;
+  if(r.tot.saldoTeto<0) a.push({sev:'err',t:'Acima do teto da Categoria B',d:`O pedido passa o teto em ${fmtBRL(-r.tot.saldoTeto)}.`});
+  else if(r.tot.folgaMeta<0) a.push({sev:'warn',t:'Acima da meta interna',d:`O pedido passa a meta de ${fmtBRLc(p.meta)} em ${fmtBRL(-r.tot.folgaMeta)}.`});
+  r.fase.forEach((v,k)=>{ const d=v-r.parcela; if(d>Math.max(5000,r.parcela*0.02)) a.push({sev:'warn',t:`Fase ${['I','II','III'][k]} acima da parcela`,d:`Gasto de ${fmtBRL(v)} contra parcela de ${fmtBRL(r.parcela)} (+${fmtBRL(d)}).`}); });
+  if(r.tot.cpDecl+1<r.tot.cpMinimo) a.push({sev:'err',t:'Contrapartida abaixo do mínimo',d:`Declarada ${fmtBRL(r.tot.cpDecl)}; mínimo ${fmtBRL(r.tot.cpMinimo)}.`});
+  const mx=Math.max(...r.deficit,0); if(mx>1) a.push({sev:'warn',t:'Gasto acumulado passa o recurso liberado',d:`Em algum mês o gasto acumulado supera as parcelas liberadas em até ${fmtBRL(mx)}.`});
+  if(r.totVol>0) a.push({sev:'inf',t:'Contrapartida por trabalho voluntário',d:`${fmtBRL(r.totVol)} dependem de a FAPEMIG aceitar trabalho voluntário como contrapartida (itens 2.26 e 3.4.1). Confirme pelo FAP Atende.`});
+  const fim=st.pos.filter(q=>q.inc&&(+q.fim<+q.ini)); if(fim.length) a.push({sev:'err',t:'Posições com mês final antes do inicial',d:fim.map(q=>q.nome).join('; ')});
+  return a; }
+
+/* ---------- Tooltip, toast, modal ---------- */
+const tipEl=document.getElementById('tip');
+document.addEventListener('mouseover',e=>{ const el=e.target.closest('[data-tip],[data-tiph]'); if(!el){ tipEl.classList.remove('on'); return; } tipEl.innerHTML=el.dataset.tiph||esc(el.dataset.tip); tipEl.classList.add('on'); });
+document.addEventListener('mousemove',e=>{ if(!tipEl.classList.contains('on')) return; const w=tipEl.offsetWidth,h=tipEl.offsetHeight; let x=e.clientX+14,y=e.clientY+14; if(x+w>innerWidth-8) x=e.clientX-w-14; if(y+h>innerHeight-8) y=e.clientY-h-14; tipEl.style.left=x+'px'; tipEl.style.top=y+'px'; });
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.getElementById('toasts').appendChild(d); setTimeout(()=>d.remove(),3200); }
+const dlg=document.getElementById('dlg');
+function modal(title,body,{ok='Salvar',onOk=null,cancel='Cancelar'}={}){ dlg.innerHTML=`<div class="mh"><h2>${esc(title)}</h2></div><div class="mb">${body}</div><div class="mf">${cancel?`<button class="btn btn-s" data-x="c">${cancel}</button>`:''}${onOk?`<button class="btn btn-p" data-x="o">${ok}</button>`:''}</div>`;
+  dlg.querySelector('[data-x=c]')?.addEventListener('click',()=>dlg.close()); dlg.querySelector('[data-x=o]')?.addEventListener('click',()=>{ if(onOk(dlg)!==false) dlg.close(); }); dlg.showModal(); }
+
+/* ---------- Gráficos (SVG) ---------- */
+let CHARTS=[];
+function chartSlot(fn,h=260,label=''){ const id='ch'+CHARTS.length; CHARTS.push({id,fn,h}); return `<div id="${id}" style="min-height:${h}px" role="img" aria-label="${esc(label)}"></div>`; }
+function drawCharts(){ CHARTS.forEach(c=>{ const el=document.getElementById(c.id); if(el) el.innerHTML=c.fn(Math.max(300,el.clientWidth),c.h); }); }
+let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(drawCharts,120); });
+function niceMax(v){ if(v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))), n=v/p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
+const ticks=(max,n=4)=>Array.from({length:n+1},(_,i)=>max*i/n);
+function tipRows(title,rows,total){ return esc('<div class="tt">'+esc(title)+'</div>'+rows.map(r=>`<div class="row"><span>${r.c?`<i class="sw" style="background:${r.c}"></i>`:''}${esc(r.n)}</span><b>${r.v}</b></div>`).join('')+(total?`<hr><div class="row"><span>Total</span><b>${total}</b></div>`:'')); }
+function roundTop(x,y,w,h,r=3){ if(h<=0) return ''; r=Math.min(r,h,w/2); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+/* barras empilhadas ou agrupadas */
+function barsChart({cats,series,fmt=fmtBRLc,fmtFull=fmtBRL,grouped=false,marks=[]}){
+  return (W,H)=>{ const m={l:66,r:8,t:14,b:28}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+    const tot=cats.map((c,i)=>grouped?Math.max(...series.map(s=>s.vals[i]||0)):sum(series,s=>s.vals[i]));
+    const mx=niceMax(Math.max(...tot,...marks.map(k=>k.v),0)), y=v=>m.t+ih-(v/mx)*ih, bw=iw/cats.length, barW=Math.min(46,bw*0.7);
+    let g=`<svg class="chart" width="${W}" height="${H}"><g class="grid">`+ticks(mx).map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end" class="mono">${fmt(t)}</text>`).join('')+'</g>';
+    const every=Math.ceil(cats.length/24);
+    cats.forEach((c,i)=>{ const cx=m.l+bw*i+bw/2;
+      if(grouped){ const w=barW/series.length; series.forEach((s,j)=>{ const v=s.vals[i]||0, yy=y(v); g+=`<path d="${roundTop(cx-barW/2+j*w+1,yy,w-2,m.t+ih-yy)}" fill="${s.color}"/>`; }); }
+      else { let acc=0; series.forEach(s=>{ const v=s.vals[i]||0; if(v<=0) return; const y0=y(acc),y1=y(acc+v); acc+=v; g+=`<rect x="${cx-barW/2}" y="${y1}" width="${barW}" height="${Math.max(0,y0-y1-0.6)}" fill="${s.color}"/>`; }); }
+      if(i%every===0) g+=`<text x="${cx}" y="${m.t+ih+18}" text-anchor="middle">${esc(c)}</text>`;
+      g+=`<rect class="hit" x="${m.l+bw*i}" y="${m.t}" width="${bw}" height="${ih}" data-tiph="${tipRows(String(c),series.map(s=>({c:s.color,n:s.name,v:fmtFull(s.vals[i]||0)})).reverse(),grouped?null:fmtFull(tot[i]))}"/>`; });
+    marks.forEach(k=>{ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(k.v)}" y2="${y(k.v)}" stroke="${k.color||'#FF2D20'}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-m.r}" y="${y(k.v)-5}" text-anchor="end" style="fill:${k.color||'#5C0A05'}">${esc(k.label)}</text>`; });
+    return g+`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="#C9BFAF"/></svg>`; };
+}
+/* área empilhada (FTE por time) */
+function areaChart({cats,series,fmt=v=>fmtNum(v,1),vlines=[]}){
+  return (W,H)=>{ const m={l:44,r:10,t:14,b:28}, iw=W-m.l-m.r, ih=H-m.t-m.b, n=cats.length;
+    const tot=cats.map((c,i)=>sum(series,s=>s.vals[i])), mx0=niceMax(Math.max(...tot,1)), nt=mx0%5===0?5:4, mx=mx0;
+    const x=i=>m.l+(n===1?iw/2:iw*i/(n-1)), y=v=>m.t+ih-(v/mx)*ih;
+    let g=`<svg class="chart" width="${W}" height="${H}"><g class="grid">`+ticks(mx,nt).map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end" class="mono">${fmtNum(t,0)}</text>`).join('')+'</g>';
+    const base=cats.map(()=>0);
+    series.forEach(s=>{ const top=base.map((b,i)=>b+(s.vals[i]||0)); if(!top.some((v,i)=>v>base[i])) { return; }
+      const d='M'+top.map((v,i)=>x(i)+','+y(v)).join('L')+'L'+base.map((v,i)=>x(i)+','+y(v)).reverse().join('L')+'Z';
+      g+=`<path d="${d}" fill="${s.color}" fill-opacity=".85" stroke="#fff" stroke-width=".6"/>`; top.forEach((v,i)=>base[i]=v); });
+    vlines.forEach(v=>{ const xi=x(v.i); g+=`<line x1="${xi}" x2="${xi}" y1="${m.t}" y2="${m.t+ih}" stroke="#0B1210" stroke-dasharray="3 3"/><text x="${xi+4}" y="${m.t+10}" style="fill:#1D1D1F">${esc(v.label)}</text>`; });
+    const every=Math.ceil(n/15); cats.forEach((c,i)=>{ if(i%every===0) g+=`<text x="${x(i)}" y="${m.t+ih+18}" text-anchor="middle">${esc(c)}</text>`; });
+    const bw=iw/Math.max(1,n-1); cats.forEach((c,i)=>g+=`<rect class="hit" x="${x(i)-bw/2}" y="${m.t}" width="${bw}" height="${ih}" data-tiph="${tipRows(String(c),series.filter(s=>s.vals[i]).map(s=>({c:s.color,n:s.name,v:fmt(s.vals[i])})).reverse(),fmt(tot[i]))}"/>`);
+    return g+'</svg>'; };
+}
+/* linhas */
+function lineChart({cats,series,fmt=fmtBRLc,fmtFull=fmtBRL,zero=true,step=false}){
+  return (W,H)=>{ const m={l:66,r:12,t:14,b:28}, iw=W-m.l-m.r, ih=H-m.t-m.b, n=cats.length;
+    const all=series.flatMap(s=>s.vals), mx=niceMax(Math.max(...all,1)), lo=zero?0:Math.min(...all);
+    const x=i=>m.l+(n===1?iw/2:iw*i/(n-1)), y=v=>m.t+ih-((v-lo)/(mx-lo||1))*ih;
+    let g=`<svg class="chart" width="${W}" height="${H}"><g class="grid">`+ticks(mx).map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end" class="mono">${fmt(t)}</text>`).join('')+'</g>';
+    series.forEach(s=>{ let d=''; s.vals.forEach((v,i)=>{ if(s.step&&i>0) d+='L'+x(i)+','+y(s.vals[i-1]); d+=(i?'L':'M')+x(i)+','+y(v); });
+      if(s.fill) g+=`<path d="${d}L${x(n-1)},${y(lo)}L${x(0)},${y(lo)}Z" fill="${s.color}" fill-opacity=".12"/>`;
+      g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||2}" ${s.dash?'stroke-dasharray="6 4"':''}/>`; });
+    const every=Math.ceil(n/15); cats.forEach((c,i)=>{ if(i%every===0) g+=`<text x="${x(i)}" y="${m.t+ih+18}" text-anchor="middle">${esc(c)}</text>`; });
+    const bw=iw/Math.max(1,n-1); cats.forEach((c,i)=>g+=`<rect class="hit" x="${x(i)-bw/2}" y="${m.t}" width="${bw}" height="${ih}" data-tiph="${tipRows(String(c),series.map(s=>({c:s.color,n:s.name,v:fmtFull(s.vals[i])})))}"/>`);
+    return g+'</svg>'; };
+}
+/* cascata (mudanças orçamentárias) */
+function waterfall({steps,fmt=fmtBRLc}){
+  return (W,H)=>{ const m={l:66,r:8,t:14,b:56}, iw=W-m.l-m.r, ih=H-m.t-m.b; let acc=0; const bars=steps.map((s,i)=>{ let y0,y1; if(s.total){ y0=0; y1=s.v; acc=s.v; } else { y0=acc; y1=acc+s.v; acc=y1; } return {...s,y0,y1}; });
+    const mx=niceMax(Math.max(...bars.map(b=>Math.max(b.y0,b.y1)),1)), y=v=>m.t+ih-(v/mx)*ih, bw=iw/steps.length, w=Math.min(54,bw*0.7);
+    let g=`<svg class="chart" width="${W}" height="${H}"><g class="grid">`+ticks(mx).map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end" class="mono">${fmt(t)}</text>`).join('')+'</g>';
+    bars.forEach((b,i)=>{ const cx=m.l+bw*i+bw/2, top=y(Math.max(b.y0,b.y1)), h=Math.abs(y(b.y0)-y(b.y1)); const col=b.total?'#00594F':b.v>0?'#FF4F61':'#5AA65E';
+      g+=`<rect x="${cx-w/2}" y="${top}" width="${w}" height="${Math.max(1,h)}" fill="${col}" rx="2"/>`;
+      g+=`<text x="${cx}" y="${top-5}" text-anchor="middle" class="mono" style="fill:#1D1D1F">${b.total?fmt(b.v):(b.v>0?'+':'')+fmt(b.v)}</text>`;
+      g+=`<text x="${cx}" y="${m.t+ih+16}" text-anchor="middle">${esc(b.label.length>14?b.label.slice(0,13)+'…':b.label)}</text>`;
+      g+=`<rect class="hit" x="${m.l+bw*i}" y="${m.t}" width="${bw}" height="${ih}" data-tiph="${tipRows(b.label,[{n:b.total?'Total':'Variação',v:fmtBRL(b.v)}])}"/>`; });
+    return g+'</svg>'; };
+}
+function legend(items){ return `<div class="legend">${items.map(i=>`<span><i style="background:${i.color}"></i>${esc(i.name)}</span>`).join('')}</div>`; }
+function hbars(rows,{fmt=fmtBRL}={}){ const mx=Math.max(...rows.map(r=>r.v),0)||1, tt=sum(rows,r=>r.v);
+  return rows.map(r=>`<div class="bar-row" data-tiph="${esc(`<div class='tt'>${esc(r.n)}</div><div class='row'><span>Valor</span><b>${fmtBRL(r.v)}</b></div><div class='row'><span>Participação</span><b>${fmtNum(tt?r.v/tt*100:0,1)}%</b></div>`)}"><span class="nm">${esc(r.n)}</span><span class="track"><span class="fill" style="width:${r.v/mx*100}%;background:${r.c||'#00594F'}"></span></span><span class="v">${fmt(r.v)}</span></div>`).join(''); }
+
+/* ---------- Cores por time ---------- */
+const teamColor=t=>PAL[Math.max(0,S.times.indexOf(t))%PAL.length];
+const MES=m=>'M'+m;
+const faseNome=k=>['Fase I','Fase II','Fase III'][k];
+
+/* ---------- Componentes ---------- */
+function pageHead(eyebrow,title,lead,acts=''){ return `<div class="phead"><div><p class="eyebrow">${eyebrow}</p><h1 class="title">${title}</h1>${lead?`<p class="lead">${lead}</p>`:''}</div><div class="acts no-print">${acts}</div></div>`; }
+function kpi(l,v,ctx='',tip=''){ return `<div class="card kpi" ${tip?`data-tip="${esc(tip)}"`:''}><div class="lbl">${l}</div><div class="val">${v}</div>${ctx?`<div class="ctxl">${ctx}</div>`:''}</div>`; }
+const sevBdg={err:'err',warn:'warn',inf:'inf',ok:'ok'};
+function alertList(a){ if(!a.length) return `<div class="alert a-ok"><div><b>Sem pendências</b>Teto, meta, fases e contrapartida estão em ordem.</div></div>`;
+  return `<ul class="alist">${a.map(x=>`<li class="alert a-${x.sev==='inf'?'inf':x.sev}"><div><b>${esc(x.t)}</b>${esc(x.d)}</div></li>`).join('')}</ul>`; }
+function selTime(id,val,todos='Todos os times'){ return `<select class="inp" id="${id}">${todos?`<option value="">${todos}</option>`:''}${S.times.map(t=>`<option ${t===val?'selected':''}>${esc(t)}</option>`).join('')}</select>`; }
+function csvDownload(name,rows){ const s=rows.map(r=>r.map(c=>{ const v=String(c??''); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv;charset=utf-8'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+
+/* ---------- Visão geral ---------- */
+function viewVisao(){ const r=C(), p=S.params, t=r.tot;
+  const kp=`<div class="grid g-6">
+    ${kpi('Solicitado à FAPEMIG',fmtBRLc(t.solicitado),`teto ${fmtBRLc(t.teto)} · <span class="bdg ${t.saldoTeto<0?'err':'ok'}">${t.saldoTeto<0?'acima':'dentro'}</span>`,'Soma dos itens com origem FAPEMIG (custos diretos). DOA e taxa ficam fora do teto.')}
+    ${kpi('Folga até a meta',fmtBRLc(t.folgaMeta),`meta interna ${fmtBRLc(t.meta)}`)}
+    ${kpi('Total com DOA e taxas',fmtBRLc(t.comTaxas),`DOA ${fmtPct(p.doa,1)} · UFMG ${fmtPct(p.taxa,1)}`)}
+    ${kpi('Contrapartida',fmtBRLc(t.cpDecl),`mínimo ${fmtBRLc(t.cpMinimo)} · voluntária ${fmtBRLc(r.totVol)}`)}
+    ${kpi('Pico de FTE',fmtNum(r.ftePico,1),`${r.hcPico} pessoas no pico`)}
+    ${kpi('Bolsas no projeto',fmtBRLc(r.totBolsas),`${S.pos.filter(q=>q.inc).length} posições incluídas`)}
+  </div>`;
+  const cats=r.M.map(MES);
+  const mensal=chartSlot(barsChart({cats,series:CATS.map(c=>({name:c,color:CAT_COR[c],vals:r.mensal[c]})).filter(s=>sum(s.vals)>0)}),280,'Gasto mensal por categoria');
+  const fases=chartSlot(barsChart({cats:['Fase I','Fase II','Fase III'],grouped:true,series:[{name:'Despesa prevista',color:'#00594F',vals:r.fase},{name:'Parcela (1/3)',color:'#C9BFAF',vals:[r.parcela,r.parcela,r.parcela]}]}),260,'Despesa por fase x parcela');
+  const acum=chartSlot(lineChart({cats,series:[{name:'Recurso liberado (parcelas)',color:'#C9BFAF',vals:r.lib,step:true,w:3},{name:'Gasto acumulado',color:'#00594F',vals:r.acum,fill:true}]}),260,'Gasto acumulado x parcelas liberadas');
+  const fte=chartSlot(areaChart({cats,series:S.times.map(tm=>({name:tm,color:teamColor(tm),vals:r.fteTeam[tm]})),vlines:[{i:p.fases[1]-1,label:'Fase II'},{i:p.fases[2]-1,label:'Fase III'}]}),280,'FTE por time ao longo do projeto');
+  return pageHead('Projeto Matera · visão geral','Painel de pessoal e orçamento',`Simule equipe, bolsas e custos do projeto e veja na hora o efeito no teto, nas parcelas de cada fase e na contrapartida. Os cálculos seguem a planilha do plano de trabalho.`,
+    `<a class="btn btn-s" href="#/relatorio">Gerar relatório</a><a class="btn btn-p" href="#/pessoal">Simular equipe</a>`)
+   +kp+`<div class="grid g-21 mt-16"><div class="card"><div class="card-h"><div><h3 class="card-t">Gasto mensal com recurso FAPEMIG</h3><p class="card-sub">Bolsas no mês exato; itens recorrentes rateados; compras de cada fase distribuídas nos meses dela</p></div></div>${mensal}${legend(CATS.map(c=>({name:c,color:CAT_COR[c]})))}</div>
+     <div class="card"><div class="card-h"><h3 class="card-t">Pendências</h3><span class="bdg ${r.alertas.some(a=>a.sev==='err')?'err':r.alertas.some(a=>a.sev==='warn')?'warn':'ok'}">${r.alertas.filter(a=>a.sev!=='inf').length} alertas</span></div>${alertList(r.alertas)}</div></div>
+   <div class="grid g-2 mt-16"><div class="card"><div class="card-h"><div><h3 class="card-t">Despesa por fase x parcela</h3><p class="card-sub">Cada parcela da FAPEMIG é 1/3 do solicitado (item 6.1.2)</p></div></div>${fases}${legend([{name:'Despesa prevista',color:'#00594F'},{name:'Parcela (1/3)',color:'#C9BFAF'}])}</div>
+     <div class="card"><div class="card-h"><div><h3 class="card-t">Gasto acumulado x recurso liberado</h3><p class="card-sub">Parcelas liberadas no início de cada fase; o gasto não pode passar a linha</p></div></div>${acum}${legend([{name:'Recurso liberado',color:'#C9BFAF'},{name:'Gasto acumulado',color:'#00594F'}])}</div></div>
+   <div class="card mt-16"><div class="card-h"><div><h3 class="card-t">Curva de pessoal (FTE por time)</h3><p class="card-sub">Soma do FTE das posições ativas em cada mês</p></div><a class="btn btn-g btn-sm" href="#/pessoal">Editar posições</a></div>${fte}${legend(S.times.map(t=>({name:t,color:teamColor(t)})))}</div>`;
+}
+
+/* ---------- Pessoal ---------- */
+function viewPessoal(){ const r=C(), f=S.ui.team||'', rows=r.pos.filter(q=>!f||q.time===f);
+  const opt=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('');
+  const tb=rows.map(q=>`<tr class="${q.inc?'':'off'}" data-id="${q.id}">
+    <td class="w-s"><input type="checkbox" class="chk-inc" ${q.inc?'checked':''} aria-label="Incluir"></td>
+    <td><select class="cell sel-l" data-f="time">${opt(S.times,q.time)}</select></td>
+    <td style="min-width:260px"><input class="cell" data-f="nome" value="${esc(q.nome)}"></td>
+    <td><select class="cell sel-m" data-f="cargo">${opt(S.cargos.map(c=>c.n),q.cargo)}</select></td>
+    <td><select class="cell sel-s" data-f="nivel">${opt(S.niveis.map(n=>n.n),q.nivel)}</select></td>
+    <td class="w-s"><input class="cell num mono" data-f="fte" type="number" step="0.05" min="0" max="1" value="${q.fte}"></td>
+    <td class="num mono">${fmtNum(q.fte*S.params.horas,0)}h</td>
+    <td class="w-s"><input class="cell num mono" data-f="ini" type="number" min="1" max="${r.D}" value="${q.ini}"></td>
+    <td class="w-s"><input class="cell num mono" data-f="fim" type="number" min="1" max="${r.D}" value="${q.fim}"></td>
+    <td class="w-s"><input class="cell num mono" data-f="vol" type="number" min="0" max="${r.D}" value="${q.vol}"></td>
+    <td class="w-s"><input class="cell num mono" data-f="bonus" type="number" step="0.01" min="0" max="1" value="${q.bonus}"></td>
+    <td class="num mono">${fmtBRL(q.bolsa)}</td><td class="num mono">${fmtBRL(q.totBolsa)}</td><td class="num mono">${fmtBRL(q.totVol)}</td>
+    <td class="w-m"><button class="btn btn-g btn-sm" data-act="dupPos" data-id="${q.id}" data-tip="Duplicar (para mover ou dividir)">⧉</button><button class="btn btn-g btn-sm" data-act="delPos" data-id="${q.id}" data-tip="Remover posição">✕</button></td></tr>`).join('');
+  const inc=rows.filter(q=>q.inc);
+  const tot=`<tr class="tot"><td></td><td colspan="4">${inc.length} posições incluídas</td><td class="num mono">${fmtNum(sum(inc,q=>q.fte),2)}</td><td class="num mono">${fmtNum(sum(inc,q=>q.fte)*S.params.horas,0)}h</td><td colspan="5"></td><td class="num mono">${fmtBRL(sum(inc,q=>q.totBolsa))}</td><td class="num mono">${fmtBRL(sum(inc,q=>q.totVol))}</td><td></td></tr>`;
+  // grade mensal
+  const byTeam=S.times.filter(t=>!f||t===f);
+  let heat=`<table class="heat"><thead><tr><th></th>${r.M.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>`;
+  byTeam.forEach(t=>{ const ps=r.pos.filter(q=>q.time===t&&q.inc); if(!ps.length) return;
+    heat+=`<tr class="team"><td class="lbl" colspan="${r.D+1}"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${teamColor(t)};margin-right:6px"></span>${esc(t)}</td></tr>`;
+    ps.forEach(q=>{ heat+=`<tr><td class="lbl">${esc(q.nome)} <small>· ${esc(q.cargo)} ${esc(q.nivel)}</small></td>`+r.M.map((m,i)=>{ if(!q.act[i]) return `<td class="e"></td>`; const cls=!q.paid[i]?'vol':q.fte>=1?'p1':q.fte>=0.5?'p5':'p0';
+      return `<td class="${cls}" data-tiph="${tipRows(q.nome+' · M'+m,[{n:'Situação',v:q.paid[i]?'Bolsista':'Voluntário'},{n:'FTE',v:fmtNum(q.fte,2)},{n:'Horas/semana',v:fmtNum(q.fte*S.params.horas,0)},{n:q.paid[i]?'Bolsa no mês':'Contrapartida',v:fmtBRL(q.paid[i]?q.bolsas[i]:q.volv[i])}])}">${q.fte>=1?'':fmtNum(q.fte,1).replace('0,','.')}</td>`; }).join('')+'</tr>'; }); });
+  heat+='</tbody></table>';
+  const cats=r.M.map(MES), sel=f?[f]:S.times;
+  const curva=chartSlot(areaChart({cats,series:sel.map(t=>({name:t,color:teamColor(t),vals:r.fteTeam[t]}))}),240,'FTE por time');
+  const custo=chartSlot(barsChart({cats,series:[{name:'Bolsas',color:'#00594F',vals:r.M.map((m,i)=>sum(r.pos.filter(q=>!f||q.time===f),q=>q.bolsas[i]))},{name:'Contrapartida voluntária',color:'#C4CCC9',vals:r.M.map((m,i)=>sum(r.pos.filter(q=>!f||q.time===f),q=>q.volv[i]))}]}),240,'Bolsas e contrapartida por mês');
+  return pageHead('Pessoal e FTE','Equipe, bolsas e disponibilidade mensal',`Bolsa = base do cargo × fator do nível × FTE × (1 + bônus). Os primeiros "meses voluntário" de cada posição não têm bolsa e entram como contrapartida. Edite qualquer célula; tudo é recalculado.`,
+     `<button class="btn btn-s" data-act="csvPos">Exportar CSV</button><button class="btn btn-s" data-act="rampa">Simular contratações</button><button class="btn btn-p" data-act="addPos">Nova posição</button>`)
+   +`<div class="fbar no-print"><div class="fld"><label>Time</label>${selTime('fTeam',f)}</div><div class="fld"><label>Horas por FTE 1,0</label><input class="inp num mono" id="pHoras" type="number" value="${S.params.horas}" style="width:90px"></div><div class="fld"><label>Bônus de marco</label><input class="inp num mono" id="pBonus" type="number" step="0.01" value="${S.params.bonusMarco}" style="width:90px"></div><div class="fld"><label>Contrapartida voluntária (% da bolsa)</label><input class="inp num mono" id="pVol" type="number" step="0.05" value="${S.params.volPct}" style="width:90px"></div><div class="help" style="max-width:420px">Para mesclar posições, some os FTE em uma e desmarque a outra. Para mover, troque o time.</div></div>`
+   +`<div class="grid g-2"><div class="card"><div class="card-h"><h3 class="card-t">Curva de crescimento de pessoal</h3><span class="muted small">FTE por mês${f?' · '+esc(f):''}</span></div>${curva}</div><div class="card"><div class="card-h"><h3 class="card-t">Bolsas e contrapartida voluntária</h3><span class="muted small">por mês</span></div>${custo}${legend([{name:'Bolsas',color:'#00594F'},{name:'Contrapartida voluntária',color:'#C4CCC9'}])}</div></div>`
+   +`<div class="tw tall mt-16"><table class="t" id="tPos"><thead><tr><th>Incl.</th><th>Time</th><th>Posição</th><th>Cargo</th><th>Nível</th><th class="num">FTE</th><th class="num">Horas/sem</th><th class="num">Início</th><th class="num">Fim</th><th class="num" data-tip="Meses iniciais sem bolsa (contrapartida)">Volunt.</th><th class="num">Bônus</th><th class="num">Bolsa mensal</th><th class="num">Total bolsas</th><th class="num">Contrap. vol.</th><th></th></tr></thead><tbody>${tb}${tot}</tbody></table></div>`
+   +`<div class="card mt-16"><div class="card-h"><div><h3 class="card-t">Disponibilidade mensal por posição</h3><p class="card-sub">Verde: bolsista (escuro FTE 1, claro FTE 0,5) · cinza: período voluntário</p></div></div><div class="hscroll" style="overflow-x:auto">${heat}</div></div>`;
+}
+
+/* ---------- Orçamento ---------- */
+function viewOrcamento(){ const r=C(), p=S.params, t=r.tot;
+  const ph=(k,l,v,step,fmt)=>`<div class="fld"><label>${l}</label><input class="inp num mono" data-p="${k}" type="number" step="${step}" value="${v}" style="width:120px"></div>`;
+  const rows=r.itens.map(it=>{ const auto=!!it.auto;
+    return `<tr data-id="${it.id}"><td class="muted small">${esc(it.grupo)}</td><td style="min-width:280px">${auto?esc(it.item)+' <span class="bdg inf">automático</span>':`<input class="cell" data-f="item" value="${esc(it.item)}">`}</td>
+    <td class="small">${esc(it.cat)}</td>
+    <td class="w-s">${auto?'<span class="mono">'+it.qtd+'</span>':`<input class="cell num mono" data-f="qtd" type="number" value="${it.qtd}">`}</td>
+    <td class="w-s">${auto?'<span class="mono">'+it.meses+'</span>':`<input class="cell num mono" data-f="meses" type="number" value="${it.meses}">`}</td>
+    <td class="w-m">${auto?`<span class="mono">${fmtBRL(it.unitCalc)}</span>`:it.usd!=null?`<span class="cellwrap"><span class="muted small">US$</span><input class="cell num mono" data-f="usd" type="number" value="${it.usd}" style="width:70px"></span>`:`<input class="cell num mono" data-f="unit" type="number" value="${it.unit}">`}</td>
+    <td class="num mono">${fmtBRL(it.total)}</td>
+    <td><select class="cell sel-m" data-f="origem" ${auto?'disabled':''}>${['FAPEMIG','Contrapartida'].map(o=>`<option ${o===it.origem?'selected':''}>${o}</option>`).join('')}</select></td>
+    <td><select class="cell sel-m" data-f="fase" ${auto?'disabled':''}>${[['I','Fase I'],['II','Fase II'],['III','Fase III'],['R','Recorrente']].map(([v,l])=>`<option value="${v}" ${v===it.fase?'selected':''}>${l}</option>`).join('')}</select></td>
+    <td>${auto?'':`<button class="btn btn-g btn-sm" data-act="delItem" data-id="${it.id}" data-tip="Remover item">✕</button>`}</td></tr>`; }).join('');
+  const cat=Object.entries(r.porCat).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({n,v,c:CAT_COR[n]}));
+  const fases=chartSlot(barsChart({cats:['Fase I','Fase II','Fase III'],grouped:true,series:[{name:'Despesa',color:'#00594F',vals:r.fase},{name:'Parcela',color:'#C9BFAF',vals:[r.parcela,r.parcela,r.parcela]}]}),220);
+  const res=[['Solicitado à FAPEMIG (custos diretos)',t.solicitado,1],['Teto da Categoria B',t.teto],['Saldo em relação ao teto',t.saldoTeto],['Meta interna',t.meta],['Folga até a meta',t.folgaMeta],['DOA – Fundação de apoio (fora do teto)',t.doa],['Taxa institucional UFMG',t.taxa],['Total com DOA e taxas',t.comTaxas,1],['Contrapartida mínima',t.cpMinimo],['Contrapartida declarada',t.cpDecl]];
+  return pageHead('Orçamento','Itens, parcelas e contrapartida',`Mobiliário não pode ser pago com recurso FAPEMIG (item 10.1 a) e por isso entra como contrapartida. A linha de infraestrutura do laboratório completa a contrapartida mínima sozinha.`,
+     `<button class="btn btn-s" data-act="csvItens">Exportar CSV</button><button class="btn btn-p" data-act="addItem">Novo item</button>`)
+   +`<div class="fbar no-print">${ph('cambio','Câmbio R$/US$',p.cambio,'0.05')}${ph('iof','IOF',p.iof,'0.005')}${ph('doa','DOA fundação',p.doa,'0.005')}${ph('taxa','Taxa UFMG',p.taxa,'0.005')}${ph('teto','Teto (R$)',p.teto,'10000')}${ph('meta','Meta interna (R$)',p.meta,'10000')}${ph('cpMin','Contrapartida mínima',p.cpMin,'0.01')}</div>`
+   +`<div class="grid g-3"><div class="card"><h3 class="card-t">Resumo</h3><table class="t mt-8"><tbody>${res.map(([n,v,b])=>`<tr ${b?'class="tot"':''}><td>${n}</td><td class="num mono" style="${v<0?'color:#5C0A05;font-weight:600':''}">${fmtBRL(v)}</td></tr>`).join('')}</tbody></table></div>
+     <div class="card"><h3 class="card-t">Recurso FAPEMIG por categoria</h3><div class="mt-8">${hbars(cat)}</div></div>
+     <div class="card"><h3 class="card-t">Despesa por fase x parcela</h3>${fases}${legend([{name:'Despesa',color:'#00594F'},{name:'Parcela 1/3',color:'#C9BFAF'}])}<table class="t mt-8"><tbody>${r.fase.map((v,k)=>`<tr><td>${faseNome(k)}</td><td class="num mono">${fmtBRL(v)}</td><td class="num mono" style="color:${v-r.parcela>1?'#5C0A05':'#00422A'}">${v-r.parcela>0?'+':''}${fmtBRL(v-r.parcela)}</td></tr>`).join('')}</tbody></table></div></div>`
+   +`<div class="tw tall mt-16"><table class="t" id="tItens"><thead><tr><th>Grupo</th><th>Item</th><th>Categoria</th><th class="num">Qtd</th><th class="num">Meses</th><th class="num">Valor unitário</th><th class="num">Total</th><th>Origem</th><th>Fase</th><th></th></tr></thead><tbody>${rows}<tr class="tot"><td colspan="6">Total FAPEMIG</td><td class="num mono">${fmtBRL(t.solicitado)}</td><td colspan="3"></td></tr></tbody></table></div>`;
+}
+
+/* ---------- Cronograma ---------- */
+function viewCronograma(){ const f=S.ui.team||'', tipos=DADOS.tipos, NS=65, fases=DADOS.fases;
+  const phCls=s=>s<=fases[0].b?'ph1':s<=fases[1].b?'ph2':'ph3';
+  let h=`<table class="gantt"><thead><tr><th></th><th></th>${Array.from({length:NS},(_,i)=>`<th class="${(i+1)===fases[1].a||(i+1)===fases[2].a?'phs':''}">${(i+1)%2?i+1:''}</th>`).join('')}</tr></thead><tbody>`;
+  h+=`<tr class="ms"><td class="tm">Projeto</td><td class="lbl"><b>Marcos</b></td>${Array.from({length:NS},(_,i)=>{ const mk=DADOS.marcos.find(m=>m.s===i+1); return `<td class="c ${phCls(i+1)}" ${mk?`data-tip="${esc(mk.d)}"`:''}>${mk?'◆':''}</td>`; }).join('')}</tr>`;
+  DADOS.ativ.filter(a=>!f||a.time===f).forEach(a=>{ const cor=tipos[a.tipo].cor;
+    h+=`<tr><td class="tm">${esc(a.time)}</td><td class="lbl" ${a.nota?`data-tip="${esc(tipos[a.tipo].nome+'\n\n'+a.nota)}"`:''}>${esc(a.nome)}${a.nota?' <span class="muted">ⓘ</span>':''}</td>`+Array.from({length:NS},(_,i)=>{ const on=a.segs.some(([x,y])=>i+1>=x&&i+1<=y); return `<td class="c" style="${on?`background:${cor}`:''}"></td>`; }).join('')+'</tr>'; });
+  h+='</tbody></table>';
+  return pageHead('Cronograma','Plano de trabalho por sprint',`65 sprints de duas semanas. Passe o mouse nos losangos e nos nomes com ⓘ para ler os marcos e as notas das atividades.`)
+   +`<div class="fbar no-print"><div class="fld"><label>Time</label>${selTime('fTeam',f)}</div>${fases.map(x=>`<span class="bdg neu">${esc(x.n)} · S${x.a}–S${x.b}</span>`).join('')}</div>`
+   +`<div class="card"><div style="overflow-x:auto">${h}</div><div class="mt-16">${legend(Object.values(tipos).map(t=>({name:t.nome,color:t.cor})))}</div></div>`;
+}
+
+/* ---------- Explorar (no estilo do Explore do Superset) ---------- */
+const METRICAS={custo:'Recurso FAPEMIG (R$)',bolsas:'Bolsas (R$)',vol:'Contrapartida voluntária (R$)',fte:'FTE',hc:'Pessoas ativas'};
+const DIMS={mes:'Mês',fase:'Fase',time:'Time',cargo:'Cargo',nivel:'Nível',categoria:'Categoria'};
+function explorarDados(met,dim,team){ const r=C(), p=S.params, ps=r.pos.filter(q=>q.inc&&(!team||q.time===team));
+  const posVal=(q,i)=>met==='bolsas'?q.bolsas[i]:met==='vol'?q.volv[i]:met==='fte'?(q.act[i]?q.fte:0):met==='hc'?(q.act[i]?1:0):q.bolsas[i];
+  const isFlow=met==='custo'||met==='bolsas'||met==='vol';
+  const agg=vals=>isFlow?sum(vals):(vals.length?Math.max(...vals):0);
+  if(met==='custo'&&!team){ // custo total inclui itens
+    if(dim==='mes') return r.M.map((m,i)=>({k:MES(m),v:r.gastoM[i]}));
+    if(dim==='fase') return r.fase.map((v,k)=>({k:faseNome(k),v}));
+    if(dim==='categoria') return Object.entries(r.porCat).map(([k,v])=>({k,v}));
+  }
+  if(dim==='categoria') return [{k:'Bolsas',v:sum(ps,q=>sum(q.bolsas))}];
+  if(dim==='mes') return r.M.map((m,i)=>({k:MES(m),v:sum(ps,q=>posVal(q,i))}));
+  if(dim==='fase') return [0,1,2].map(k=>{ const idx=r.M.map((m,i)=>i).filter(i=>faseDoMes(i+1,p)===k); return {k:faseNome(k),v:isFlow?sum(idx,i=>sum(ps,q=>posVal(q,i))):Math.max(0,...idx.map(i=>sum(ps,q=>posVal(q,i))))}; });
+  const key=dim==='time'?'time':dim==='cargo'?'cargo':'nivel'; const ks=[...new Set(ps.map(q=>q[key]))];
+  return ks.map(k=>{ const g=ps.filter(q=>q[key]===k); return {k,v:isFlow?sum(g,q=>sum(r.M,(m)=>posVal(q,m-1))):Math.max(0,...r.M.map((m,i)=>sum(g,q=>posVal(q,i))))}; }).sort((a,b)=>b.v-a.v);
+}
+function viewExplorar(){ const e=S.ui.expl, d=explorarDados(e.met,e.dim,e.team), money=!['fte','hc'].includes(e.met);
+  const fm=money?fmtBRLc:(v=>fmtNum(v,1)), ff=money?fmtBRL:(v=>fmtNum(v,2));
+  const seg=(k,opts)=>`<div class="seg">${Object.entries(opts).map(([v,l])=>`<button data-expl="${k}" data-v="${v}" aria-pressed="${e[k]===v}">${l}</button>`).join('')}</div>`;
+  let ch='';
+  if(e.tipo==='barras') ch=chartSlot(barsChart({cats:d.map(x=>x.k),series:[{name:METRICAS[e.met],color:'#00594F',vals:d.map(x=>x.v)}],fmt:fm,fmtFull:ff}),340);
+  else if(e.tipo==='linha') ch=chartSlot(lineChart({cats:d.map(x=>x.k),series:[{name:METRICAS[e.met],color:'#00594F',vals:d.map(x=>x.v),fill:true}],fmt:fm,fmtFull:ff}),340);
+  const tb=`<div class="tw mt-16"><table class="t"><thead><tr><th>${DIMS[e.dim]}</th><th class="num">${METRICAS[e.met]}</th><th class="num">%</th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(x.k)}</td><td class="num mono">${ff(x.v)}</td><td class="num mono">${money?fmtNum(sum(d,y=>y.v)?x.v/sum(d,y=>y.v)*100:0,1)+'%':''}</td></tr>`).join('')}${money?`<tr class="tot"><td>Total</td><td class="num mono">${ff(sum(d,x=>x.v))}</td><td></td></tr>`:''}</tbody></table></div>`;
+  return pageHead('Explorar','Monte seu gráfico',`Como no Explore do Superset: escolha a métrica, a dimensão e o tipo de visualização. Para FTE e pessoas, os agrupamentos mostram o pico do período.`,`<button class="btn btn-s" data-act="csvExpl">Exportar CSV</button>`)
+   +`<div class="fbar no-print"><div class="fld"><label>Métrica</label>${seg('met',METRICAS)}</div><div class="fld"><label>Dimensão</label>${seg('dim',DIMS)}</div><div class="fld"><label>Visualização</label>${seg('tipo',{barras:'Barras',linha:'Linha',tabela:'Tabela'})}</div><div class="fld"><label>Filtro de time</label>${selTime('fExplTeam',e.team)}</div></div>`
+   +`<div class="card"><h3 class="card-t">${METRICAS[e.met]} por ${DIMS[e.dim].toLowerCase()}${e.team?' · '+esc(e.team):''}</h3>${e.tipo==='tabela'?'':ch}${tb}</div>`;
+}
+
+/* ---------- Cenários e mudanças ---------- */
+function resumoDe(st){ const r=calc(st); return {r,sol:r.tot.solicitado,bolsas:r.totBolsas,vol:r.totVol,fte:r.ftePico,hc:r.hcPico,n:st.pos.filter(q=>q.inc).length,porCat:r.porCat}; }
+function cenarioState(id){ if(id==='base') return {...BASE,times:DADOS.times}; if(id==='atual') return S; const c=S.cenarios.find(x=>x.id===id); return c?c.snap:null; }
+function viewCenarios(){ const A=cenarioState(S.ui.cmpA)?S.ui.cmpA:'base', B=cenarioState(S.ui.cmpB)?S.ui.cmpB:'atual';
+  const ra=resumoDe(cenarioState(A)), rb=resumoDe(cenarioState(B));
+  const nome=id=>id==='base'?'Planilha (04/12)':id==='atual'?'Situação atual':(S.cenarios.find(x=>x.id===id)||{}).nome;
+  const opts=v=>[['base','Planilha (04/12)'],['atual','Situação atual'],...S.cenarios.map(c=>[c.id,c.nome])].map(([i,n])=>`<option value="${i}" ${i===v?'selected':''}>${esc(n)}</option>`).join('');
+  const cats=[...new Set([...Object.keys(ra.porCat),...Object.keys(rb.porCat)])];
+  const steps=[{label:nome(A),v:ra.sol,total:true},...cats.map(c=>({label:c,v:(rb.porCat[c]||0)-(ra.porCat[c]||0)})).filter(s=>Math.abs(s.v)>0.5),{label:nome(B),v:rb.sol,total:true}];
+  const wf=chartSlot(waterfall({steps}),300,'Cascata de mudanças');
+  const linha=(l,a,b,f)=>`<tr><td>${l}</td><td class="num mono">${f(a)}</td><td class="num mono">${f(b)}</td><td class="num mono" style="color:${b-a>0.001?'#6E0A1A':b-a<-0.001?'#00422A':'inherit'}">${b-a>0?'+':''}${f(b-a)}</td></tr>`;
+  const cmp=`<table class="t"><thead><tr><th>Indicador</th><th class="num">${esc(nome(A))}</th><th class="num">${esc(nome(B))}</th><th class="num">Diferença</th></tr></thead><tbody>
+    ${linha('Solicitado à FAPEMIG',ra.sol,rb.sol,fmtBRL)}${linha('Bolsas',ra.bolsas,rb.bolsas,fmtBRL)}${linha('Contrapartida voluntária',ra.vol,rb.vol,fmtBRL)}${linha('Pico de FTE',ra.fte,rb.fte,v=>fmtNum(v,1))}${linha('Pessoas no pico',ra.hc,rb.hc,v=>fmtNum(v,0))}${linha('Posições incluídas',ra.n,rb.n,v=>fmtNum(v,0))}
+    ${cats.map(c=>linha('· '+c,ra.porCat[c]||0,rb.porCat[c]||0,fmtBRL)).join('')}</tbody></table>`;
+  const lista=S.cenarios.length?`<table class="t"><thead><tr><th>Cenário</th><th>Salvo em</th><th class="num">Solicitado</th><th class="num">Pico FTE</th><th></th></tr></thead><tbody>${S.cenarios.map(c=>{ const x=resumoDe(c.snap); return `<tr><td>${esc(c.nome)}</td><td class="small mono">${new Date(c.ts).toLocaleString('pt-BR')}</td><td class="num mono">${fmtBRL(x.sol)}</td><td class="num mono">${fmtNum(x.fte,1)}</td><td><button class="btn btn-g btn-sm" data-act="loadCen" data-id="${c.id}">Carregar</button><button class="btn btn-g btn-sm" data-act="delCen" data-id="${c.id}">Excluir</button></td></tr>`; }).join('')}</tbody></table>`:`<div class="empty">Nenhum cenário salvo ainda. Use "Salvar cenário" para guardar a situação atual e comparar depois.</div>`;
+  const hist=S.hist.length?`<div class="tw" style="max-height:420px"><table class="t"><thead><tr><th>Quando</th><th>Alteração</th><th class="num">Solicitado antes</th><th class="num">Depois</th><th class="num">Impacto</th></tr></thead><tbody>${S.hist.slice(0,200).map(h=>`<tr><td class="small mono">${new Date(h.ts).toLocaleString('pt-BR')}</td><td>${esc(h.desc)}</td><td class="num mono">${h.antes==null?'—':fmtBRL(h.antes)}</td><td class="num mono">${fmtBRL(h.depois)}</td><td class="num mono" style="color:${(h.depois-(h.antes??h.depois))>0?'#6E0A1A':'#00422A'}">${h.antes==null?'':(h.depois-h.antes>0?'+':'')+fmtBRL(h.depois-h.antes)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Sem alterações registradas. Cada edição de posição, item ou parâmetro aparece aqui com o impacto no total.</div>`;
+  return pageHead('Cenários e mudanças orçamentárias','Compare versões e acompanhe cada alteração',`Salve cenários (por exemplo "com voluntários" e "sem voluntários") e compare dois deles. O histórico registra cada edição com o efeito no valor solicitado.`,
+     `<button class="btn btn-s" data-act="csvHist">Exportar histórico</button><button class="btn btn-p" data-act="saveCen">Salvar cenário</button>`)
+   +`<div class="fbar no-print"><div class="fld"><label>Cenário A</label><select class="inp" id="cmpA">${opts(A)}</select></div><div class="fld"><label>Cenário B</label><select class="inp" id="cmpB">${opts(B)}</select></div></div>`
+   +`<div class="grid g-2"><div class="card"><div class="card-h"><div><h3 class="card-t">Cascata: de ${esc(nome(A))} para ${esc(nome(B))}</h3><p class="card-sub">Variação do recurso FAPEMIG por categoria (vermelho aumenta, verde reduz)</p></div></div>${wf}</div><div class="card"><h3 class="card-t">Comparação</h3><div class="mt-8">${cmp}</div></div></div>`
+   +`<div class="grid g-2 mt-16"><div class="card"><h3 class="card-t">Cenários salvos</h3><div class="mt-8">${lista}</div></div><div class="card"><h3 class="card-t">Histórico de alterações</h3><div class="mt-8">${hist}</div></div></div>`;
+}
+
+/* ---------- Relatório ---------- */
+function viewRelatorio(){ const r=C(), p=S.params, t=r.tot, cats=r.M.map(MES);
+  const tPos=S.times.map(tm=>{ const o=r.porTime[tm]||{n:0,fte:0,bolsa:0,vol:0}; return `<tr><td>${esc(tm)}</td><td class="num mono">${o.n}</td><td class="num mono">${fmtNum(o.fte,2)}</td><td class="num mono">${fmtBRL(o.bolsa)}</td><td class="num mono">${fmtBRL(o.vol)}</td></tr>`; }).join('');
+  const tCat=Object.entries(r.porCat).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr><td>${n}</td><td class="num mono">${fmtBRL(v)}</td><td class="num mono">${fmtNum(v/t.solicitado*100,1)}%</td></tr>`).join('');
+  return `<div class="report">`+pageHead('Relatório','Relatório de pessoal e orçamento',`Gerado em ${new Date().toLocaleString('pt-BR')}. Use "Imprimir ou salvar PDF" para exportar.`,`<button class="btn btn-p" data-act="print">Imprimir ou salvar PDF</button>`)
+   +`<div class="grid g-4">${kpi('Solicitado à FAPEMIG',fmtBRL(t.solicitado),`teto ${fmtBRL(t.teto)}`)}${kpi('Total com DOA e taxas',fmtBRL(t.comTaxas))}${kpi('Contrapartida declarada',fmtBRL(t.cpDecl),`mínimo ${fmtBRL(t.cpMinimo)}`)}${kpi('Equipe',`${fmtNum(r.ftePico,1)} FTE`,`${r.hcPico} pessoas no pico`)}</div>`
+   +`<div class="rsec"><h2 class="sec">Pendências</h2><div class="mt-8">${alertList(r.alertas)}</div></div>`
+   +`<div class="rsec grid g-2"><div class="card"><h3 class="card-t">Despesa por fase</h3><table class="t mt-8"><thead><tr><th>Fase</th><th>Meses</th><th class="num">Despesa</th><th class="num">Parcela</th><th class="num">Diferença</th></tr></thead><tbody>${r.fase.map((v,k)=>`<tr><td>${faseNome(k)}</td><td class="mono">${k===0?p.fases[0]+'–'+(p.fases[1]-1):k===1?p.fases[1]+'–'+(p.fases[2]-1):p.fases[2]+'–'+p.dur}</td><td class="num mono">${fmtBRL(v)}</td><td class="num mono">${fmtBRL(r.parcela)}</td><td class="num mono">${fmtBRL(v-r.parcela)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="card"><h3 class="card-t">Recurso FAPEMIG por categoria</h3><table class="t mt-8"><tbody>${tCat}</tbody></table></div></div>`
+   +`<div class="rsec card"><h3 class="card-t">Curva de pessoal (FTE por time)</h3>${chartSlot(areaChart({cats,series:S.times.map(tm=>({name:tm,color:teamColor(tm),vals:r.fteTeam[tm]}))}),240)}${legend(S.times.map(x=>({name:x,color:teamColor(x)})))}</div>`
+   +`<div class="rsec card"><h3 class="card-t">Gasto acumulado x recurso liberado</h3>${chartSlot(lineChart({cats,series:[{name:'Recurso liberado',color:'#C9BFAF',vals:r.lib,step:true,w:3},{name:'Gasto acumulado',color:'#00594F',vals:r.acum,fill:true}]}),220)}</div>`
+   +`<div class="rsec card"><h3 class="card-t">Equipe por time</h3><table class="t mt-8"><thead><tr><th>Time</th><th class="num">Posições</th><th class="num">FTE</th><th class="num">Bolsas</th><th class="num">Contrap. voluntária</th></tr></thead><tbody>${tPos}<tr class="tot"><td>Total</td><td class="num mono">${S.pos.filter(q=>q.inc).length}</td><td class="num mono">${fmtNum(sum(S.pos.filter(q=>q.inc),q=>q.fte),2)}</td><td class="num mono">${fmtBRL(r.totBolsas)}</td><td class="num mono">${fmtBRL(r.totVol)}</td></tr></tbody></table></div>`
+   +`<div class="rsec card"><h3 class="card-t">Parâmetros usados</h3><p class="small muted mt-8">Câmbio R$ ${fmtNum(p.cambio,2)} · IOF ${fmtPct(p.iof,1)} · DOA ${fmtPct(p.doa,1)} · Taxa UFMG ${fmtPct(p.taxa,1)} · ${p.horas} h por FTE · bônus de marco ${fmtPct(p.bonusMarco)} nos meses ${p.marcos.join(', ')} · fases a partir dos meses ${p.fases.join(', ')} · contrapartida voluntária ${fmtPct(p.volPct)} da bolsa.</p></div></div>`;
+}
+
+/* ---------- Roteamento ---------- */
+const ROUTES={visao:viewVisao,pessoal:viewPessoal,orcamento:viewOrcamento,cronograma:viewCronograma,explorar:viewExplorar,cenarios:viewCenarios,relatorio:viewRelatorio};
+function route(){ const h=(location.hash.match(/^#\/([\w-]+)/)||[])[1]; return ROUTES[h]?h:'visao'; }
+function render(){ const rt=route(); CHARTS=[]; const v=document.getElementById('view');
+  try{ v.innerHTML=ROUTES[rt](); }catch(e){ v.innerHTML=`<div class="alert a-err"><div><b>Erro ao montar a página</b>${esc(e.message)}</div></div>`; console.error(e); }
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.r===rt)); document.querySelectorAll('#nav a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
+  const n=C().alertas.filter(a=>a.sev==='err'||a.sev==='warn').length, na=document.getElementById('navAlerts'); na.hidden=!n; na.textContent=n;
+  document.title='Painel Matera · '+({visao:'Visão geral',pessoal:'Pessoal',orcamento:'Orçamento',cronograma:'Cronograma',explorar:'Explorar',cenarios:'Cenários',relatorio:'Relatório'}[rt]);
+  requestAnimationFrame(drawCharts); }
+addEventListener('hashchange',()=>{ render(); scrollTo(0,0); });
+
+/* ---------- Eventos ---------- */
+const num=v=>{ const x=parseFloat(String(v).replace(',','.')); return isNaN(x)?0:x; };
+document.addEventListener('change',e=>{ const el=e.target;
+  if(el.id==='fTeam'){ S.ui.team=el.value; save(); render(); return; }
+  if(el.id==='fExplTeam'){ S.ui.expl.team=el.value; save(); render(); return; }
+  if(el.id==='cmpA'||el.id==='cmpB'){ S.ui[el.id]=el.value; save(); render(); return; }
+  if(el.id==='pHoras'){ commit(`Horas por FTE: ${S.params.horas} → ${el.value}`,s=>s.params.horas=num(el.value)); return; }
+  if(el.id==='pBonus'){ commit(`Bônus de marco: ${S.params.bonusMarco} → ${el.value}`,s=>s.params.bonusMarco=num(el.value)); return; }
+  if(el.id==='pVol'){ commit(`Contrapartida voluntária: ${S.params.volPct} → ${el.value}`,s=>s.params.volPct=num(el.value)); return; }
+  if(el.dataset.p){ const k=el.dataset.p; commit(`Parâmetro ${k}: ${S.params[k]} → ${el.value}`,s=>s.params[k]=num(el.value)); return; }
+  const tr=el.closest('tr[data-id]'); if(!tr) return;
+  if(tr.closest('#tPos')){ const q=S.pos.find(x=>x.id===tr.dataset.id); if(!q) return;
+    if(el.classList.contains('chk-inc')){ commit(`${q.nome}: ${el.checked?'incluída':'retirada'}`,()=>q.inc=el.checked); return; }
+    const f=el.dataset.f, nv=['fte','ini','fim','vol','bonus'].includes(f)?num(el.value):el.value; const old=q[f];
+    commit(`${q.nome}: ${f} ${old} → ${nv}`,()=>q[f]=nv); return; }
+  if(tr.closest('#tItens')){ const it=S.itens.find(x=>x.id===tr.dataset.id); if(!it) return; const f=el.dataset.f, nv=['qtd','meses','unit','usd'].includes(f)?num(el.value):el.value, old=it[f];
+    commit(`${it.item}: ${f} ${old} → ${nv}`,()=>it[f]=nv); }
+});
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-act],[data-expl]'); if(!b) return;
+  if(b.dataset.expl){ S.ui.expl[b.dataset.expl]=b.dataset.v; save(); render(); return; }
+  const a=b.dataset.act, id=b.dataset.id; if(b.tagName==='A') e.preventDefault();
+  const acts={
+    undo, print:()=>window.print(),
+    params:()=>openParams(),
+    addPos:()=>posForm(), rampa:()=>rampaForm(),
+    dupPos:()=>{ const q=S.pos.find(x=>x.id===id); commit(`Duplicada: ${q.nome}`,s=>{ const i=s.pos.indexOf(q); s.pos.splice(i+1,0,{...clone(q),id:'p'+uid(),nome:q.nome+' (cópia)'}); }); },
+    delPos:()=>{ const q=S.pos.find(x=>x.id===id); commit(`Removida: ${q.nome}`,s=>s.pos=s.pos.filter(x=>x.id!==id)); toast('Posição removida. Use Desfazer para voltar.'); },
+    addItem:()=>itemForm(),
+    delItem:()=>{ const it=S.itens.find(x=>x.id===id); commit(`Item removido: ${it.item}`,s=>s.itens=s.itens.filter(x=>x.id!==id)); },
+    saveCen:()=>modal('Salvar cenário',`<div class="fld"><label>Nome do cenário</label><input class="inp" id="cenNome" value="Cenário ${S.cenarios.length+1}"></div><p class="help">Guarda posições, itens e parâmetros atuais para comparar depois.</p>`,{onOk:d=>{ const n=d.querySelector('#cenNome').value.trim()||'Cenário'; S.cenarios.push({id:'c'+uid(),nome:n,ts:Date.now(),snap:snap()}); S.hist.unshift({ts:Date.now(),desc:'Cenário salvo: '+n,antes:null,depois:C().tot.solicitado}); save(); render(); toast('Cenário salvo.'); }}),
+    loadCen:()=>{ const c=S.cenarios.find(x=>x.id===id); modal('Carregar cenário',`<p>Substituir a situação atual pelo cenário <b>${esc(c.nome)}</b>? A situação atual fica disponível em Desfazer.</p>`,{ok:'Carregar',onOk:()=>commit('Cenário carregado: '+c.nome,s=>Object.assign(s,clone(c.snap)))}); },
+    delCen:()=>{ S.cenarios=S.cenarios.filter(x=>x.id!==id); save(); render(); },
+    reset:()=>modal('Restaurar a planilha',`<p>Voltar para os dados da planilha do plano de trabalho (04/12)? Cenários salvos e histórico são mantidos.</p>`,{ok:'Restaurar',onOk:()=>commit('Restaurado para a planilha',s=>{ const b=baseState(); s.params=b.params; s.cargos=b.cargos; s.niveis=b.niveis; s.pos=b.pos; s.itens=b.itens; s.times=b.times; })}),
+    exportJson:()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download='painel-matera.json'; a.click(); },
+    importJson:()=>document.getElementById('fileIn').click(),
+    csvPos:()=>{ const r=C(); csvDownload('posicoes.csv',[['Incluir','Time','Posição','Cargo','Nível','FTE','Horas/sem','Início','Fim','Meses voluntário','Bônus','Bolsa mensal','Total bolsas','Contrapartida voluntária',...r.M.map(MES)],...r.pos.map(q=>[q.inc?'Sim':'Não',q.time,q.nome,q.cargo,q.nivel,q.fte,q.fte*S.params.horas,q.ini,q.fim,q.vol,q.bonus,q.bolsa.toFixed(2),q.totBolsa.toFixed(2),q.totVol.toFixed(2),...q.act.map((x,i)=>x?(q.paid[i]?q.fte:'V'):'')])]); },
+    csvItens:()=>{ const r=C(); csvDownload('orcamento.csv',[['Grupo','Item','Categoria','Qtd','Meses','Valor unitário','Total','Origem','Fase'],...r.itens.map(i=>[i.grupo,i.item,i.cat,i.qtd,i.meses,i.unitCalc.toFixed(2),i.total.toFixed(2),i.origem,i.fase])]); },
+    csvHist:()=>csvDownload('historico.csv',[['Quando','Alteração','Antes','Depois'],...S.hist.map(h=>[new Date(h.ts).toLocaleString('pt-BR'),h.desc,h.antes??'',h.depois])]),
+    csvExpl:()=>{ const e=S.ui.expl; csvDownload('explorar.csv',[[DIMS[e.dim],METRICAS[e.met]],...explorarDados(e.met,e.dim,e.team).map(x=>[x.k,x.v])]); },
+  };
+  acts[a]&&acts[a]();
+});
+document.getElementById('fileIn').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ const o=JSON.parse(t); commit('Importado de arquivo',s=>Object.assign(s,o)); toast('Dados importados.'); }catch(err){ toast('Arquivo inválido.'); } }); e.target.value=''; });
+
+function posForm(){ const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
+  modal('Nova posição',`<div class="frow"><div class="fld"><label>Time</label><select class="inp" id="nTime">${opt(S.times)}</select></div><div class="fld"><label>Posição</label><input class="inp" id="nNome" value="Analista"></div></div>
+   <div class="frow r3"><div class="fld"><label>Cargo</label><select class="inp" id="nCargo">${opt(S.cargos.map(c=>c.n))}</select></div><div class="fld"><label>Nível</label><select class="inp" id="nNivel">${opt(S.niveis.map(n=>n.n))}</select></div><div class="fld"><label>FTE</label><input class="inp num mono" id="nFte" type="number" step="0.05" value="1"></div></div>
+   <div class="frow r3"><div class="fld"><label>Mês inicial</label><input class="inp num mono" id="nIni" type="number" value="1"></div><div class="fld"><label>Mês final</label><input class="inp num mono" id="nFim" type="number" value="${S.params.dur}"></div><div class="fld"><label>Meses voluntário</label><input class="inp num mono" id="nVol" type="number" value="0"></div></div>`,
+   {ok:'Adicionar',onOk:d=>{ const g=k=>d.querySelector(k).value; commit('Nova posição: '+g('#nNome'),s=>s.pos.push({id:'p'+uid(),inc:true,time:g('#nTime'),nome:g('#nNome'),cargo:g('#nCargo'),nivel:g('#nNivel'),fte:num(g('#nFte')),ini:num(g('#nIni')),fim:num(g('#nFim')),vol:num(g('#nVol')),bonus:0})); }});
+  dlg.querySelector('#nNivel').value='Pleno'; dlg.querySelector('#nCargo').value='Analista'; }
+function rampaForm(){ const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
+  modal('Simular contratações (curva de crescimento)',`<p class="help">Adiciona várias posições iguais, entrando em escada: uma nova a cada intervalo de meses. Útil para testar rampas de contratação.</p>
+   <div class="frow"><div class="fld"><label>Time</label><select class="inp" id="rTime">${opt(S.times)}</select></div><div class="fld"><label>Posição</label><input class="inp" id="rNome" value="Projetista"></div></div>
+   <div class="frow r3"><div class="fld"><label>Cargo</label><select class="inp" id="rCargo">${opt(S.cargos.map(c=>c.n))}</select></div><div class="fld"><label>Nível</label><select class="inp" id="rNivel">${opt(S.niveis.map(n=>n.n))}</select></div><div class="fld"><label>FTE</label><input class="inp num mono" id="rFte" type="number" step="0.05" value="1"></div></div>
+   <div class="frow r3"><div class="fld"><label>Quantidade</label><input class="inp num mono" id="rQtd" type="number" value="3"></div><div class="fld"><label>Primeira entrada (mês)</label><input class="inp num mono" id="rIni" type="number" value="3"></div><div class="fld"><label>Intervalo (meses)</label><input class="inp num mono" id="rInt" type="number" value="2"></div></div>
+   <div class="frow"><div class="fld"><label>Mês final</label><input class="inp num mono" id="rFim" type="number" value="${S.params.dur}"></div><div class="fld"><label>Meses voluntário</label><input class="inp num mono" id="rVol" type="number" value="3"></div></div>`,
+   {ok:'Adicionar',onOk:d=>{ const g=k=>d.querySelector(k).value, n=Math.max(1,num(g('#rQtd'))); commit(`Rampa: ${n} × ${g('#rNome')} (${g('#rTime')})`,s=>{ for(let i=0;i<n;i++) s.pos.push({id:'p'+uid(),inc:true,time:g('#rTime'),nome:`${g('#rNome')} (rampa ${i+1})`,cargo:g('#rCargo'),nivel:g('#rNivel'),fte:num(g('#rFte')),ini:num(g('#rIni'))+i*num(g('#rInt')),fim:num(g('#rFim')),vol:num(g('#rVol')),bonus:0}); }); }});
+  dlg.querySelector('#rCargo').value='Projetista'; dlg.querySelector('#rNivel').value='Pleno'; }
+function itemForm(){ modal('Novo item de orçamento',`<div class="fld"><label>Item</label><input class="inp" id="iNome" value="Novo item"></div>
+  <div class="frow"><div class="fld"><label>Categoria</label><select class="inp" id="iCat">${['Equipamento / material permanente','Material de consumo','Serviços de terceiros','Software','Proteção da propriedade intelectual','Mobiliário (não financiável)','Contrapartida econômica'].map(c=>`<option>${c}</option>`).join('')}</select></div><div class="fld"><label>Grupo</label><input class="inp" id="iGrupo" value="Equipamentos"></div></div>
+  <div class="frow r3"><div class="fld"><label>Qtd</label><input class="inp num mono" id="iQtd" type="number" value="1"></div><div class="fld"><label>Meses</label><input class="inp num mono" id="iMes" type="number" value="1"></div><div class="fld"><label>Valor unitário (R$)</label><input class="inp num mono" id="iUnit" type="number" value="1000"></div></div>
+  <div class="frow"><div class="fld"><label>Origem</label><select class="inp" id="iOrig"><option>FAPEMIG</option><option>Contrapartida</option></select></div><div class="fld"><label>Fase</label><select class="inp" id="iFase"><option value="I">Fase I</option><option value="II">Fase II</option><option value="III">Fase III</option><option value="R">Recorrente</option></select></div></div>`,
+  {ok:'Adicionar',onOk:d=>{ const g=k=>d.querySelector(k).value; commit('Novo item: '+g('#iNome'),s=>{ const at=s.itens.findIndex(i=>i.grupo==='Contrapartida'); const it={id:'i'+uid(),grupo:g('#iGrupo'),item:g('#iNome'),cat:g('#iCat'),qtd:num(g('#iQtd')),meses:num(g('#iMes')),unit:num(g('#iUnit')),origem:g('#iOrig'),fase:g('#iFase'),obs:''}; at<0?s.itens.push(it):s.itens.splice(at,0,it); }); }}); }
+function openParams(){ const p=S.params, f=(k,l,v,st='1')=>`<div class="fld"><label>${l}</label><input class="inp num mono" data-k="${k}" type="number" step="${st}" value="${v}"></div>`;
+  const cg=S.cargos.map((c,i)=>f('cargo'+i,'Bolsa base · '+c.n,c.base,'10')).join(''), nv=S.niveis.map((n,i)=>f('nivel'+i,'Fator · '+n.n,n.f,'0.05')).join('');
+  modal('Parâmetros do projeto',`<div class="frow r3">${f('dur','Duração (meses)',p.dur)}${f('horas','Horas por FTE 1,0',p.horas)}${f('bonusMarco','Bônus de marco',p.bonusMarco,'0.01')}</div>
+   <div class="frow r3">${f('f1','Início Fase II (mês)',p.fases[1])}${f('f2','Início Fase III (mês)',p.fases[2])}${f('volPct','Contrap. voluntária (% bolsa)',p.volPct,'0.05')}</div>
+   <div class="fld"><label>Meses com marco (bônus)</label><input class="inp mono" data-k="marcos" value="${p.marcos.join(', ')}"></div>
+   <h3 class="card-t">Bolsas</h3><div class="frow r3">${cg}</div><div class="frow r3">${nv}</div>`,
+   {onOk:d=>{ const v=k=>d.querySelector(`[data-k="${k}"]`).value; commit('Parâmetros alterados',s=>{ const q=s.params; q.dur=num(v('dur')); q.horas=num(v('horas')); q.bonusMarco=num(v('bonusMarco')); q.fases=[1,num(v('f1')),num(v('f2'))]; q.volPct=num(v('volPct')); q.marcos=v('marcos').split(/[;,\s]+/).map(num).filter(x=>x>0);
+     s.cargos.forEach((c,i)=>c.base=num(v('cargo'+i))); s.niveis.forEach((n,i)=>n.f=num(v('nivel'+i))); }); }}); }
+
+load(); render();
+</script>
+</body>
+</html>
